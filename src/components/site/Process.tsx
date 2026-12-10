@@ -6,29 +6,41 @@ import {useReveals} from '@/hooks/useReveals';
 import {Icon} from '../Icon';
 
 /**
- * The plan as a Gantt chart of nine overlapping phases. The bars draw
+ * The plan as a Gantt chart of nine overlapping phases, drawn as an even
+ * staircase: every bar has the same length and reads line · dot · line, and
+ * each one starts right under the dot of the bar above it. The bars draw
  * themselves once when the chart scrolls into view; after that nothing moves
  * with the scroll. Hovering, focusing or tapping a phase (its row or its bar)
  * selects it: the bar turns orange, the marker slides to its
  * end and the caption below lists what that phase delivers.
  * One SVG, so labels and bars scale together at every width; phones get a
- * stepper with the same rows instead.
+ * stepper with the same rows instead. The bars sit on a frosted-glass panel
+ * (an HTML layer under the SVG, placed in viewBox percentages).
  */
 
-/** Each bar's start and end in column units (1 = the Phase 1 column). Overlaps are intentional. */
-const BARS: [number, number][] = [[0.7, 1.7], [1.4, 2.9], [2.2, 3.7], [3, 5.6], [4.6, 6.6], [6, 7.2], [6.9, 7.9], [7.6, 9.3], [8.4, 9.3]];
-const N = BARS.length;
-/** First start and last end, so the phone tracks use their full width. */
-const SPAN = [Math.min(...BARS.map((b) => b[0])), Math.max(...BARS.map((b) => b[1]))];
+const N = 9;
 const X0 = 250, TOP = 12;
+/** Space between each label's dash and the glass panel, in viewBox units. */
+const GAP = 22;
 const WEEK = Math.min(136, 886 / Math.max(1, N - 1));
 const ROW = Math.min(74, 522 / N);
 const wx = (w: number) => X0 + 40 + (w - 1) * WEEK;
-/** Long dashes broken by short dots; the bars are wide enough to show each pattern at least once. */
-const DASHES = ['58 12 3 12', '66 12 3 10 3 12', '74 12 3 12', '3 12 60 12', '3 12 70 14', '80 12 3 10 3 12', '62 12 3 12 3 12'];
+/** Where the first bar starts and the last one ends. */
+const XA = wx(0.7), XB = wx(9.3);
+/** Half a bar. Bar i runs from unit i to unit i + 2 with its dot at unit i + 1, so N bars fill N + 1 units. */
+const UNIT = (XB - XA) / (N + 1);
+const barX = (i: number): [number, number] => [XA + i * UNIT, XA + (i + 2) * UNIT];
+/** Space either side of a bar's dot, in viewBox units (the round caps eat into it). */
+const DOT_GAP = 12;
+/** Line · dot · line, the same for every bar. */
+const DASH = `${(UNIT - DOT_GAP).toFixed(1)} ${DOT_GAP} 0.001 ${DOT_GAP} ${(UNIT - DOT_GAP).toFixed(1)} 2000`;
 const BOTTOM = TOP + ROW * N;
 const LEGEND = BOTTOM + 44;
 const INK = '#0B0B0C', O = '#FF6633';
+const VW = 1240, VH = LEGEND + 14;
+/** The glass panel behind the bars: from just left of the bars to the right edge, over every row. */
+const PLOT = {left: X0 - 2, top: TOP - 8, right: VW - 2, bottom: BOTTOM + 8};
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 
 export function Process() {
   const ref = useReveals<HTMLElement>();
@@ -61,7 +73,7 @@ export function Process() {
   });
 
   const cur = PH[phase];
-  const x2 = wx(BARS[phase][1]);
+  const x2 = barX(phase)[1];
 
   return (
     <section id="process" ref={ref} className="sec proc" aria-labelledby="proc-title">
@@ -74,13 +86,17 @@ export function Process() {
         </div>
 
         <div className={`gantt-box ${drawn ? 'is-drawn' : ''}`} ref={chart} dir="ltr" data-reveal>
-          <svg viewBox={`0 0 1240 ${LEGEND + 14}`} role="group" aria-label={fmt(plan.chartLabel, {n: N, names: PH.map((p) => p.name).join(', ')})}>
+          <span className="gantt-glass" aria-hidden="true" style={{left: pct(PLOT.left, VW), top: pct(PLOT.top, VH), width: pct(PLOT.right - PLOT.left, VW), height: pct(PLOT.bottom - PLOT.top, VH)}} />
+          <svg viewBox={`0 0 ${VW} ${VH}`} role="group" aria-label={fmt(plan.chartLabel, {n: N, names: PH.map((p) => p.name).join(', ')})}>
             <defs>
-              {BARS.map(([from, to], i) => (
-                <clipPath key={i} id={`bar${i}`}>
-                  <rect className="g-clip" x={wx(from) - 4} y={TOP + ROW * i} width={wx(to) - wx(from) + 8} height={ROW} style={{'--d': `${i * 110}ms`} as CSSProperties} />
-                </clipPath>
-              ))}
+              {PH.map((ph, i) => {
+                const [from, to] = barX(i);
+                return (
+                  <clipPath key={ph.name} id={`bar${i}`}>
+                    <rect className="g-clip" x={from - 4} y={TOP + ROW * i} width={to - from + 8} height={ROW} style={{'--d': `${i * 110}ms`} as CSSProperties} />
+                  </clipPath>
+                );
+              })}
             </defs>
             {/* Selected row band */}
             <rect className="g-band" x={X0 + 6} y={TOP + ROW * phase + 4} width={1240 - X0 - 16} height={ROW - 8} rx="12" fill={O} fillOpacity=".08" />
@@ -88,14 +104,14 @@ export function Process() {
             {PH.map((ph, i) => {
               const y = TOP + ROW * i + ROW / 2;
               const now = i === phase;
-              const [from, to] = BARS[i];
+              const [from, to] = barX(i);
               return (
                 <g key={ph.name} {...pick(i)} className="g-row">
                   <rect x={0} y={TOP + ROW * i} width={1240} height={ROW} fill="transparent" />
-                  <text x={X0 - 34} y={y + 7} textAnchor="end" fontFamily="var(--font-display)" fontWeight="600" fontSize={Math.min(20, ROW * 0.34)} fill={now ? O : INK}>{ph.name}</text>
-                  <line x1={X0 - 24} x2={X0 - 6} y1={y} y2={y} stroke={now ? O : INK} strokeWidth="3" strokeLinecap="round" />
-                  <line x1={wx(from)} x2={wx(to)} y1={y} y2={y} stroke={INK} strokeOpacity=".08" strokeWidth="4" strokeLinecap="round" />
-                  <line clipPath={`url(#bar${i})`} x1={wx(from)} x2={wx(to)} y1={y} y2={y} stroke={now ? O : INK} strokeWidth={now ? 6 : 4} strokeLinecap="round" strokeDasharray={DASHES[i % DASHES.length]} />
+                  <text x={X0 - 34 - GAP} y={y + 7} textAnchor="end" fontFamily="var(--font-display)" fontWeight="600" fontSize={Math.min(20, ROW * 0.34)} fill={now ? O : INK}>{ph.name}</text>
+                  <line x1={X0 - 24 - GAP} x2={X0 - 6 - GAP} y1={y} y2={y} stroke={now ? O : INK} strokeWidth="3" strokeLinecap="round" />
+                  <line x1={from} x2={to} y1={y} y2={y} stroke={INK} strokeOpacity=".08" strokeWidth="4" strokeLinecap="round" />
+                  <line clipPath={`url(#bar${i})`} x1={from} x2={to} y1={y} y2={y} stroke={now ? O : INK} strokeWidth={now ? 6 : 4} strokeLinecap="round" strokeDasharray={DASH} />
                 </g>
               );
             })}
@@ -124,7 +140,8 @@ export function Process() {
               <div className="gm-head" {...pick(i)}>
                 <span className="nm">{ph.name}</span>
                 <span className="trk" dir="ltr">
-                  <span className="fill" style={{left: `${((BARS[i][0] - SPAN[0]) / (SPAN[1] - SPAN[0])) * 100}%`, width: `${((BARS[i][1] - BARS[i][0]) / (SPAN[1] - SPAN[0])) * 100}%`}} />
+                  {/* Same staircase as the chart: line · dot · line, each starting under the dot above. */}
+                  <span className="fill" style={{left: `${(i / (N + 1)) * 100}%`, width: `${(2 / (N + 1)) * 100}%`}}><i /><b /><i /></span>
                 </span>
               </div>
               {i === phase && (
@@ -133,7 +150,7 @@ export function Process() {
                   <h3>{ph.title}</h3>
                   <p>{ph.body}</p>
                   <ul className="phase-done" aria-label={plan.doneLabel}>
-                    {ph.done.map((d) => <li key={d}><Icon name="check" size={13} />{d}</li>)}
+                    {ph.done.map((d) => <li key={d}><span className="phase-done__ic"><Icon name="check" size={12} /></span>{d}</li>)}
                   </ul>
                 </div>
               )}
@@ -142,12 +159,20 @@ export function Process() {
         </ol>
 
         <div className="phase-now" data-reveal>
-          <p className="phase-now__tag">{fmt(plan.of, {n: phase + 1, total: N})}</p>
+          <div className="phase-now__side">
+            <span key={phase} className="phase-now__num" dir="ltr" aria-hidden="true">{String(phase + 1).padStart(2, '0')}</span>
+            <p className="phase-now__tag">{fmt(plan.of, {n: phase + 1, total: N})}</p>
+            <div className="pips" dir="ltr">
+              {PH.map((ph, i) => (
+                <button key={ph.name} type="button" className={i === phase ? 'on' : i < phase ? 'past' : ''} aria-label={`${fmt(plan.phase, {n: i + 1})}: ${ph.title}`} aria-pressed={i === phase} onClick={() => setPhase(i)} />
+              ))}
+            </div>
+          </div>
           <div key={phase} className="phase-now__body" aria-live="polite">
             <h3>{cur.title}</h3>
             <p>{cur.body}</p>
             <ul className="phase-done" aria-label={plan.doneLabel}>
-              {cur.done.map((d) => <li key={d}><Icon name="check" size={13} />{d}</li>)}
+              {cur.done.map((d) => <li key={d}><span className="phase-done__ic"><Icon name="check" size={12} /></span>{d}</li>)}
             </ul>
           </div>
         </div>
