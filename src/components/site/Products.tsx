@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef} from 'react';
 import {useI18n} from '@/i18n/I18nProvider';
 import {useReveals} from '@/hooks/useReveals';
 import {prefersReducedMotion} from '@/hooks/useReducedMotion';
@@ -12,47 +12,37 @@ import {Icon, type IconName} from '../Icon';
  * viewport heights of scroll since the scene's top met the viewport bottom
  * ("seen"; the stage pins at seen = 1):
  *
- *   0.80 – 1.50  the AMC frame grows from a panel under the heading to full
- *                bleed; the heading lifts and fades (0.80 – 1.08); the copy and
- *                mock-up are fully in by about 45% of the growth
- *   1.50 – 2.46  AMC walkthrough: its three features light up in turn and the
- *                dashboard acts each one out (contracts, tickets, technicians)
- *   2.50 – 2.85  inside it, a small rounded square grows out of the centre,
+ *   0.80 – 1.50  the AMC card grows from a panel under the heading to full
+ *                bleed; the heading lifts and fades (0.80 – 1.08); its copy and
+ *                mock-up rise in over the growth
+ *   1.50 – 1.75  hold on AMC
+ *   1.75 – 2.10  inside it, a small rounded square grows out of the centre,
  *                carrying the AI Connection mark; AMC dims and sinks back
- *   2.85 – 3.40  the square opens out to full bleed and becomes AI Connection
- *   3.40 – 4.36  AI walkthrough: conversation, integrations, workflow
- *   4.36 – 4.50  hold, then the scene unpins (.pex is 450svh)
+ *   2.10 – 2.65  the square opens out to full bleed and becomes AI Connection
+ *   2.65 – 2.90  hold, then the scene unpins (.pex is 290svh)
  *
- * Both frames are full-screen boxes clipped with clip-path, so nothing reflows
+ * Both cards are full-screen boxes clipped with clip-path, so nothing reflows
  * while they grow. Every [data-x] element rises and fades in over its own slice
- * of its frame's growth (data-x = delay, data-dy = travel, data-pop = scales up).
- * Below 900px nothing pins: the heading sits above two stacked frames, each
- * widening to the edges, and the walkthrough plays on its own once in view.
+ * of its card's growth (data-x = delay, data-dy = travel, data-pop = scales up).
+ * Below 900px nothing pins: the heading sits above two stacked cards, each
+ * widening to the edges as it scrolls into view.
  * The app mock-ups are decorative and stay in English.
  */
 
 const HEAD_OUT = [0.8, 1.08] as const;
 const A_EXPAND = [0.8, 1.5] as const;
-const A_STEPS = 1.5;
-const B_SQUARE = [2.5, 2.85] as const;
-const B_EXPAND = [2.85, 3.4] as const;
-const B_STEPS = 3.4;
-const STEP = 0.32;
+const B_SQUARE = [1.75, 2.1] as const;
+const B_EXPAND = [2.1, 2.65] as const;
 const COMPACT_EXPAND = [0.1, 0.75] as const;
 const REVEAL = [0.02, 0.3] as const;
-/** Phones: seconds per walkthrough step once a frame is in view. */
-const COMPACT_STEP = 2.6;
 
 const FEATURE_ICONS: IconName[][] = [['fileCheck', 'ticket', 'userCog'], ['messages', 'plug', 'workflow']];
 
 type Item = {label: string; name: string; pitch: string; features: string[]};
 
-/** Which walkthrough step `seen` is in, from `start`: -1 before it, then 0..2. */
-const stepAt = (seen: number, start: number) => (seen < start ? -1 : Math.min(2, Math.floor((seen - start) / STEP)));
-
-function Copy({p, i, icon, cta, demo, step}: {p: Item; i: number; icon: IconName; cta: string; demo: string; step: number}) {
+function Copy({p, i, icon, cta, demo}: {p: Item; i: number; icon: IconName; cta: string; demo: string}) {
   return (
-    <div className={`pex__copy ${step >= 0 ? 'is-walking' : ''}`}>
+    <div className="pex__copy">
       <div className="prod-id" data-x="0">
         <span className={`badge ${i ? '' : 'badge--dark'}`}><Icon name={icon} size={20} /></span>
         <span><small>{p.label} · <span dir="ltr">0{i + 1} / 02</span></small><b>{p.name}</b></span>
@@ -60,10 +50,9 @@ function Copy({p, i, icon, cta, demo, step}: {p: Item; i: number; icon: IconName
       <h3 className="pex__pitch" data-x="0.03">{p.pitch}</h3>
       <ul className="pex__feats">
         {p.features.map((f, k) => (
-          <li key={f} data-x={(0.06 + k * 0.025).toFixed(3)} className={k === step ? 'on' : ''}>
+          <li key={f} data-x={(0.06 + k * 0.025).toFixed(3)}>
             <span className="pex__ic"><Icon name={FEATURE_ICONS[i][k]} size={16} /></span>
             {f}
-            <span className="pex__bar" aria-hidden="true" />
           </li>
         ))}
       </ul>
@@ -95,22 +84,13 @@ export function Products() {
   const contents = useRef<HTMLElement[]>([]);
   const marks = useRef<HTMLSpanElement[]>([]);
   const seed = useRef<HTMLDivElement>(null);
-  const contracts = useRef<HTMLElement>(null);
-  const [aStep, setAStep] = useState(-1);
-  const [bStep, setBStep] = useState(-1);
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
     const items = contents.current.map((c) => Array.from(c.querySelectorAll<HTMLElement>('[data-x]')));
     let last = '';
-    let a = -1, b = -1;
-    const setA = (v: number) => { if (v !== a) { a = v; setAStep(v); } };
-    const setB = (v: number) => { if (v !== b) { b = v; setBStep(v); } };
-    // Phones: when each frame first comes into view, its walkthrough runs on a timer.
-    const since: [number | null, number | null] = [null, null];
-    const count = (k: number) => { if (contracts.current) contracts.current.textContent = String(Math.round(lerp(196, 248, easeOutCubic(k)))); };
 
-    return onFrame((time) => {
+    return onFrame(() => {
       const el = scene.current;
       if (!el) return;
       const vh = innerHeight, vw = innerWidth;
@@ -125,30 +105,21 @@ export function Products() {
         seed.current!.style.opacity = '0';
         head.current!.style.transform = '';
         head.current!.style.opacity = '';
-        const steps = frames.current.map((f, i) => {
+        frames.current.forEach((f, i) => {
           const fr = f.getBoundingClientRect();
           const t = reduced ? 1 : easeInOutCubic(range((vh - fr.top) / vh, COMPACT_EXPAND[0], COMPACT_EXPAND[1]));
           f.style.clipPath = `inset(0 ${(14 * (1 - t)).toFixed(1)}px round ${(28 * (1 - t)).toFixed(1)}px)`;
           contents.current[i].style.transform = '';
           contents.current[i].style.opacity = '';
+          marks.current[i].style.transform = '';
           marks.current[i].style.opacity = t.toFixed(3);
           reveal(items[i], t);
-          if (since[i] === null && t >= 1) since[i] = time;
-          const s = since[i];
-          return s === null ? -1 : Math.floor((time - s) / 1000 / COMPACT_STEP) % 3;
         });
-        setA(steps[0]);
-        setB(steps[1]);
-        count(since[0] === null ? 0 : range((time - since[0]) / 1000, 0, 1.2));
         last = '';
         return;
       }
 
       const seen = (vh - r.top) / vh;
-      setA(stepAt(seen, A_STEPS));
-      setB(stepAt(seen, B_STEPS));
-      count(reduced ? 1 : range(seen, A_STEPS, A_STEPS + STEP * 0.7));
-
       const tA = reduced ? 1 : easeInOutCubic(range(seen, A_EXPAND[0], A_EXPAND[1]));
       const sq = reduced ? 1 : easeOutCubic(range(seen, B_SQUARE[0], B_SQUARE[1]));
       const tB = reduced ? 1 : easeInOutCubic(range(seen, B_EXPAND[0], B_EXPAND[1]));
@@ -157,12 +128,12 @@ export function Products() {
       if (key === last) return;
       last = key;
 
-      // Heading: sits above the panel, then lifts away as the panel takes the screen.
+      // Heading: sits above the card, then lifts away as the card takes the screen.
       const hd = head.current!;
       hd.style.transform = `translate3d(0, ${(-hOut * 70).toFixed(1)}px, 0)`;
       hd.style.opacity = (1 - hOut).toFixed(3);
 
-      // Panel A starts just under the heading and grows to full bleed.
+      // Card A starts just under the heading and grows to full bleed.
       const top0 = hd.offsetTop + hd.offsetHeight + 28;
       const bottom0 = vh * 0.05;
       const x0 = Math.max(vw * 0.06, (vw - 1180) / 2);
@@ -173,6 +144,7 @@ export function Products() {
       ma.style.opacity = tA.toFixed(3);
       reveal(items[0], tA);
 
+      // Card B grows out of the middle of card A: a square first, then full bleed.
       const side = Math.min(vh * 0.56, vw * 0.42) * sq;
       const w = lerp(side, vw, tB);
       const h = lerp(side, vh, tB);
@@ -205,8 +177,8 @@ export function Products() {
           <div className="pex__frame pex__frame--a" ref={keep(frames, 0)}>
             <span className="pex__mark pex__mark--end" ref={keep(marks, 0)} aria-hidden="true">01</span>
             <article className="pex__content" ref={keep(contents, 0)} aria-label={amc.name}>
-              <Copy p={amc} i={0} icon="wrench" cta={products.cta} demo={products.demo} step={aStep} />
-              <div className={`pex__visual amc-walk s${aStep}`} aria-hidden="true" dir="ltr">
+              <Copy p={amc} i={0} icon="wrench" cta={products.cta} demo={products.demo} />
+              <div className="pex__visual" aria-hidden="true" dir="ltr">
                 <div className="dash" data-x="0.04" data-dy="60">
                   <aside><b>AMC</b><Icon name="dashboard" color="#fff" /><Icon name="file" /><Icon name="ticket" /><Icon name="users" /><Icon name="chart" /></aside>
                   <main>
@@ -215,13 +187,12 @@ export function Products() {
                       <span className="dash__search"><Icon name="search" size={13} />Search contracts</span>
                     </div>
                     <div className="kpis">
-                      <div className="k-contracts">Active contracts<b ref={contracts}>248</b></div>
-                      <div className="k-tickets">Open tickets<b>{aStep >= 1 ? 38 : 37}</b></div>
-                      <div className="hl k-renewals">Renewals due<b>12</b></div>
+                      <div>Active contracts<b>248</b></div>
+                      <div>Open tickets<b>37</b></div>
+                      <div className="hl">Renewals due<b>12</b></div>
                     </div>
                     <div className="tbl">
                       <div><span>TICKET</span><span>TECHNICIAN</span><span>STATUS</span></div>
-                      <div className="tbl__new"><span>Lift door fault</span><span className="muted">{aStep >= 2 ? 'Technician C' : 'Unassigned'}</span><span className="st b">{aStep >= 2 ? 'Assigned' : 'New'}</span></div>
                       <div><span>HVAC quarterly check</span><span className="muted">Technician A</span><span className="st g">Scheduled</span></div>
                       <div><span>Elevator inspection</span><span className="muted">Technician B</span><span className="st y">In progress</span></div>
                       <div><span>Fire system renewal</span><span className="muted">Technician A</span><span className="st r">Due soon</span></div>
@@ -233,9 +204,9 @@ export function Products() {
                     <span style={{fontSize: 10, color: '#71717A'}}>Technician C</span>
                     <b style={{fontFamily: 'var(--font-display)', fontSize: 15}}>Today’s jobs</b>
                     <div className="app-hero">
-                      <b style={{fontSize: 11}}>{aStep >= 2 ? 'Lift door fault' : 'Elevator inspection'}</b>
-                      <span style={{opacity: .85, fontSize: 10}}>{aStep >= 2 ? 'New job · Site C, 4:00 PM' : 'Site B, 11:00 AM'}</span>
-                      <span className="app-hero__btn">{aStep >= 2 ? 'Accept job' : 'Start job'}</span>
+                      <b style={{fontSize: 11}}>Elevator inspection</b>
+                      <span style={{opacity: .85, fontSize: 10}}>Site B, 11:00 AM</span>
+                      <span className="app-hero__btn">Start job</span>
                     </div>
                     <div className="app-card">HVAC quarterly check<span>Site A, 2:30 PM</span></div>
                   </div>
@@ -252,7 +223,7 @@ export function Products() {
             </div>
             <span className="pex__mark pex__mark--start" ref={keep(marks, 1)} aria-hidden="true">02</span>
             <article className="pex__content pex__content--b" ref={keep(contents, 1)} aria-label={ai.name}>
-              <div className={`pex__visual ai-walk s${bStep}`} dir="ltr">
+              <div className="pex__visual" dir="ltr">
                 <div className="ai-net" aria-hidden="true">
                   <svg className="links" viewBox="0 0 640 440" preserveAspectRatio="none" data-x="0.02" data-dy="0"><g stroke="#FF8A5C" strokeOpacity=".55" strokeWidth="1.5" fill="none" strokeDasharray="4 6"><path d="M148 116 C200 160 250 190 286 214" /><path d="M478 106 C430 150 390 190 354 214" /><path d="M118 330 C180 290 240 260 286 240" /><path d="M508 330 C450 290 400 260 354 240" /></g></svg>
                   <span className="node" style={{left: 120, top: 60}} data-x="0.04" data-dy="12" data-pop><Icon name="database" /></span>
@@ -267,12 +238,11 @@ export function Products() {
                   <div className="chat" data-x="0.15" data-dy="60">
                     <b style={{display: 'flex', gap: 8, alignItems: 'center'}}><Icon name="bot" size={14} color="#FF8A5C" />AI Assistant</b>
                     <span className="bub-u">Summarise this week’s support tickets</span>
-                    <span className="bub-typing"><i /><i /><i /></span>
                     <span className="bub-a">Top themes: login issues, delivery delays. Drafted 4 replies for review.</span>
                   </div>
                 </div>
               </div>
-              <Copy p={ai} i={1} icon="sparkles" cta={products.cta} demo={products.demo} step={bStep} />
+              <Copy p={ai} i={1} icon="sparkles" cta={products.cta} demo={products.demo} />
             </article>
           </div>
         </div>

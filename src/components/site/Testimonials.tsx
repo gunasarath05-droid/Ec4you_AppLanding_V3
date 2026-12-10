@@ -11,10 +11,10 @@ import {LogoMark} from '../Logo';
 
 /**
  * Testimonials as a row of tall story cards. The centre card opens wide: its
- * media on one side (a video when the testimonial has one, otherwise the
- * client's logo and their words over a brand backdrop) and a dark panel with
- * who they are, three facts and a call to action. Cards either side show only
- * the media with the client's name; they shrink and fade the further out they
+ * media on one side (a video when the testimonial has one, otherwise a brand
+ * backdrop) and a dark panel with the client's logo, who they are, their words,
+ * the rating and a call to action. Cards either side show only the media, with
+ * the client's logo and name; they shrink and fade the further out they
  * sit. A progress bar runs on the open card; at the end (or when its video
  * ends) the row moves on. Pause, arrows, dots, swipe and the keyboard all work.
  *
@@ -34,8 +34,13 @@ const SCALE = [1, 0.9, 0.8, 0.72];
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-function Stars({n}: {n: number}) {
-  return <span className="tv__stars" aria-hidden="true">{Array.from({length: 5}, (_, i) => <Icon key={i} name="star" size={14} fill={i < n ? 'currentColor' : 'none'} />)}</span>;
+function Logo({src, small}: {src: string; small?: boolean}) {
+  return (
+    <span className={`tv__logo ${small ? 'tv__logo--sm' : ''}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP logo */}
+      <img src={src} alt="" loading="lazy" decoding="async" />
+    </span>
+  );
 }
 
 /** The card's picture side: the client's video, or a designed stand-in. */
@@ -49,15 +54,8 @@ function Media({item, open, playing, muted, onEnded, onTime}: {item: Testimonial
     if (!open) v.currentTime = 0;
   }, [open, playing]);
 
-  const words = (
-    <>
-      <span className="tv__logo">
-        {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP logo */}
-        <img src={item.logo} alt="" loading="lazy" decoding="async" />
-      </span>
-      <blockquote className="tv__quote" lang="en" dir="ltr">“{item.quote}”</blockquote>
-    </>
-  );
+  // Closed cards show the logo on the picture; the open card shows it in its panel.
+  const logo = <Logo src={item.logo} />;
   if (item.video) {
     return (
       <>
@@ -72,14 +70,14 @@ function Media({item, open, playing, muted, onEnded, onTime}: {item: Testimonial
         onEnded={onEnded}
         onTimeUpdate={(e) => e.currentTarget.duration && onTime(e.currentTarget.currentTime / e.currentTarget.duration)}
       />
-      {item.overlay && <div className="tv__art tv__art--over">{words}</div>}
+      {item.overlay && <div className="tv__art tv__art--over">{logo}</div>}
       </>
     );
   }
   return (
     <div className="tv__art" style={{'--a': item.tint[0], '--b': item.tint[1]} as CSSProperties}>
       <span className="tv__art-mark" aria-hidden="true"><LogoMark size={420} /></span>
-      {words}
+      {logo}
     </div>
   );
 }
@@ -234,15 +232,21 @@ export function Testimonials() {
               </div>
 
               <div className="tv__panel" dir={textDir}>
-                <div>
-                  <h3>{item.person ?? item.client}</h3>
-                  <p className="tv__role">{item.person ? item.client : r.source}</p>
+                <div className="tv__id">
+                  <Logo src={item.logo} small />
+                  <div>
+                    <h3>{item.person ?? item.client}</h3>
+                    <p className="tv__role">{item.person ? item.client : r.source}</p>
+                  </div>
                 </div>
-                <dl className="tv__facts">
-                  <div><dt>{r.labels[0]}</dt><dd>{r.services[i]}</dd></div>
-                  <div><dt>{r.labels[1]}</dt><dd><Stars n={item.stars} /> {fmt(r.rating, {n: item.stars})}</dd></div>
-                  <div><dt>{r.labels[2]}</dt><dd>{r.source}</dd></div>
-                </dl>
+                <div className="tv__body">
+                  <blockquote className="tv__quote" lang="en" dir="ltr">“{item.quote}”</blockquote>
+                  <p className="tv__rating">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small static badge */}
+                    <span className="tv__gbadge"><img src="/reviews/google-reviews.png" alt="Google Reviews" width={480} height={193} loading="lazy" decoding="async" /></span>
+                    <span><span className="sr-only">{r.labels[1]}: </span>{fmt(r.rating, {n: item.stars})}</span>
+                  </p>
+                </div>
                 <div className="tv__cta">
                   <p>{r.inspired}</p>
                   <a href="#contact" onClick={() => track('cta_click', {location: 'testimonials'})}>{r.cta}<span><Icon name="arrowUpRight" size={15} /></span></a>

@@ -50,7 +50,7 @@ export const fr: Dict = {
     primary: 'Lancer votre projet',
     secondary: 'Voir nos réalisations',
     chips: ['iOS', 'Android', 'Flutter'],
-    stats: [['30+', 'clients satisfaits'], ['500+', 'projets livrés'], ['Chennai', 'Inde · partout au monde']],
+    stats: [['100+', 'clients satisfaits'], ['500+', 'projets livrés'], ['Chennai', 'Inde · partout au monde']],
     hint: 'Faites défiler pour lancer',
   },
 
@@ -130,6 +130,10 @@ export const fr: Dict = {
     title: ['Plus que', 'des développeurs.'],
     sub: 'Votre partenaire produit numérique — de la première idée à la centième version.',
     cta: 'Parlons-en',
+    proofTitle: 'Nos résultats',
+    proof: [['100+', 'marques nous confient la création et la croissance de leur activité'], ['5.0', 'de note moyenne sur Google et Trustpilot'], ['8+ ans', 'd’expérience concrète au sein de notre équipe']] as [string, string][],
+    awardsLabel: 'Prix et distinctions',
+    awards: [['Agence la mieux notée', 'Sortlist'], ['Meilleure entreprise de marketing digital', 'GoodFirms'], ['Meilleure agence de marketing digital 2023', 'DesignRush'], ['Agence vérifiée', 'Sortlist']] as [string, string][],
     pillars: [
       {tag: 'Produit', title: 'Le produit d’abord', points: ['Les objectifs d’affaires avant les fonctionnalités', 'Une feuille de route claire et priorisée']},
       {tag: 'Design', title: 'UI/UX centrée sur l’utilisateur', points: ['Parcours, prototypes et tests', 'Accessible dès la conception']},
@@ -180,7 +184,7 @@ export const fr: Dict = {
   },
 
   services: {
-    eyebrow: 'Nos services',
+    eyebrow: 'Solutions sectorielles',
     heading: 'Des applications pour chaque secteur',
     intro: 'Des produits numériques conçus sur mesure pour simplifier vos opérations, rejoindre vos clients et ouvrir de nouvelles occasions d’affaires.',
     items: [

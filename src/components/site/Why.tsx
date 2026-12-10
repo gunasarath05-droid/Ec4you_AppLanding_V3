@@ -7,7 +7,9 @@ import {Icon, type IconName} from '../Icon';
 import {LogoMark} from '../Logo';
 
 /**
- * Why EC4YOU: six pillars as expanding panels. One panel is open at a time —
+ * Why EC4YOU. At the top, the heading with a track-record card under it, beside
+ * a 2 × 2 grid of award badges (cards with a cut corner and a running number).
+ * Below that, six pillars as expanding panels. One panel is open at a time —
  * dark, with its number in orange and two proof points; the rest stand as slim
  * light columns with their name running up the side. Hover, focus or tap opens
  * a panel; while the section is on screen and untouched they advance on their
@@ -17,6 +19,8 @@ import {LogoMark} from '../Logo';
 
 const ICONS: IconName[] = ['compass', 'pen', 'layers', 'messages', 'shield', 'handshake'];
 const CYCLE = 5200; // ms per panel
+/** Award badges, in the order of t.why.awards. */
+const AWARDS = ['/awards/badge1.svg', '/awards/badge2.svg', '/awards/badge3.png', '/awards/badge4.svg'];
 
 export function Why() {
   const ref = useReveals<HTMLElement>();
@@ -45,20 +49,33 @@ export function Why() {
   return (
     <section id="why" ref={ref} className="sec why" aria-labelledby="why-title">
       <div className="wrap">
-        <div className="why__head" data-reveal>
-          <div>
-            <span className="eyebrow">{why.eyebrow}</span>
-            <h2 className="why__title" id="why-title">{why.title[0]} <span className="accent">{why.title[1]}</span></h2>
+        <div className="why__top">
+          <div className="why__intro" data-reveal>
+            <div className="why__head">
+              <span className="eyebrow">{why.eyebrow}</span>
+              <h2 className="why__title" id="why-title">{why.title[0]} <span className="accent">{why.title[1]}</span></h2>
+              <p>{why.sub}</p>
+              <a className="btn btn--ink" href="#contact">{why.cta} <Icon name="arrowRight" size={16} /></a>
+            </div>
+            <div className="why__proof">
+              <h3>{why.proofTitle}</h3>
+              <dl>
+                {why.proof.map(([v, l]) => <div key={l}><dt>{v}</dt><dd>{l}</dd></div>)}
+              </dl>
+            </div>
           </div>
-          <div className="why__side">
-            <p>{why.sub}</p>
-            <a className="btn btn--ink" href="#contact">{why.cta} <Icon name="arrowRight" size={16} /></a>
-          </div>
-        </div>
 
-        <dl className="why__stats" data-reveal>
-          {t.hero.stats.map(([v, l]) => <div key={l}><dd>{v}</dd><dt>{l}</dt></div>)}
-        </dl>
+          <ul className="why__awards" aria-label={why.awardsLabel}>
+            {why.awards.map(([title, by], i) => (
+              <li key={title} className="award" data-reveal style={{transitionDelay: `${i * 80}ms`}}>
+                <span className="award__n" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- small static badge */}
+                <img className="award__img" src={AWARDS[i]} alt="" loading="lazy" decoding="async" />
+                <span className="award__txt"><b>{title}</b><small>{by}</small></span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="wp-list" ref={list} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} data-reveal style={{'--cycle': `${CYCLE}ms`} as CSSProperties}>
           {why.pillars.map((p, i) => {

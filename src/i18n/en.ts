@@ -54,7 +54,7 @@ export const en = {
     secondary: 'Explore Our Work',
     chips: ['iOS', 'Android', 'Flutter'],
     /** [value, label]. From ec4you.in. */
-    stats: [['30+', 'satisfied clients'], ['500+', 'projects delivered'], ['Chennai', 'India · worldwide']] as [string, string][],
+    stats: [['100+', 'satisfied clients'], ['500+', 'projects delivered'], ['Chennai', 'India · worldwide']] as [string, string][],
     hint: 'Scroll to launch',
   },
 
@@ -138,6 +138,12 @@ export const en = {
     title: ['More than', 'developers.'],
     sub: 'Your digital product partner — from the first idea to the hundredth release.',
     cta: 'Talk to us',
+    /** The track-record card: big figure, then what it means. */
+    proofTitle: 'Our track record',
+    proof: [['100+', 'brands trust us to build and grow their business'], ['5.0', 'average rating on Google and Trustpilot'], ['8+', 'years of hands-on experience across our team']] as [string, string][],
+    awardsLabel: 'Awards and achievements',
+    /** Award name, then who gave it (brand names stay as they are). */
+    awards: [['Top Rated Agency', 'Sortlist'], ['Top Digital Marketing Company', 'GoodFirms'], ['Top Digital Marketing Agency 2023', 'DesignRush'], ['Verified Agency', 'Sortlist']] as [string, string][],
     pillars: [
       {tag: 'Product', title: 'Product-first thinking', points: ['Business goals before features', 'A clear, prioritised roadmap']},
       {tag: 'Design', title: 'User-centred UI/UX', points: ['Journeys, prototypes and testing', 'Accessible by design']},
@@ -191,7 +197,7 @@ export const en = {
   },
 
   services: {
-    eyebrow: 'Our services',
+    eyebrow: 'Industry solutions',
     heading: 'Apps for every industry',
     intro: 'Purpose-built digital products that simplify operations, connect customers, and unlock new business opportunities.',
     items: [

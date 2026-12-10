@@ -5,7 +5,7 @@ import {useReveals} from '@/hooks/useReveals';
 
 /**
  * "Trusted by": the client logos in two rows drifting in opposite directions
- * (CSS marquee, paused on hover, still for reduced motion). Each row is drawn
+ * (CSS marquee, in full colour, never pausing; still for reduced motion). Each row is drawn
  * twice back to back so the loop is seamless; the copy is hidden from
  * assistive tech, and the visible list carries each client's name.
  */
@@ -18,7 +18,8 @@ export function Trust() {
     <section id="clients" ref={ref} className="logos" aria-labelledby="logos-title">
       <div className="wrap logos__head" data-reveal>
         <span className="eyebrow">{trust.eyebrow}</span>
-        <h2 id="logos-title" className="logos__title">{trust.heading}</h2>
+        {/* Visually hidden: kept only as the section's accessible name. */}
+        <h2 id="logos-title" className="sr-only">{trust.heading}</h2>
       </div>
       <div className="logos__rows" dir="ltr" data-reveal>
         {rows.map((row, r) => (

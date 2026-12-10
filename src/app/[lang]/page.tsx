@@ -1,6 +1,5 @@
 import {Motion} from '@/components/Motion';
 import {ScrollEngine} from '@/components/ScrollEngine';
-import {ScrollProgress} from '@/components/ScrollProgress';
 import {StickyCta} from '@/components/StickyCta';
 import {Contact} from '@/components/site/Contact';
 import {Faq} from '@/components/site/Faq';
@@ -23,7 +22,6 @@ export default async function Page({params}: {params: Promise<{lang: string}>}) 
     <>
       <ScrollEngine />
       <Motion />
-      <ScrollProgress />
       <a className="sr-only" href="#contact">{t.common.skip}</a>
       <Nav />
       <main>
