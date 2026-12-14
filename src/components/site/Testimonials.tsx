@@ -16,7 +16,8 @@ import {LogoMark} from '../Logo';
  * the rating and a call to action. Cards either side show only the media, with
  * the client's logo and name; they shrink and fade the further out they
  * sit. A progress bar runs on the open card; at the end (or when its video
- * ends) the row moves on. Pause, arrows, dots, swipe and the keyboard all work.
+ * ends) the row moves on, looping for ever. Pause, the arrows under the row,
+ * swipe and the keyboard all work.
  *
  * Cards are keyed by a running index (not by testimonial), so moving the row
  * slides each card to its new place instead of re-mounting it.
@@ -90,7 +91,6 @@ export function Testimonials() {
   const n = testimonials.length;
   const [active, setActive] = useState(0); // running index; the card shown is testimonials[mod(active, n)]
   const [paused, setPaused] = useState(false);
-  const [hover, setHover] = useState(false);
   const [visible, setVisible] = useState(false);
   const [muted, setMuted] = useState(true);
   const [layout, setLayout] = useState<Layout>('wide');
@@ -115,7 +115,8 @@ export function Testimonials() {
   }, []);
 
   // Story timer for cards without video: fills the bar, then moves on.
-  const running = visible && !paused && !hover && !prefersReducedMotion();
+  // Keeps looping while in view; only the pause button (or reduced motion) stops it.
+  const running = visible && !paused && !prefersReducedMotion();
   useEffect(() => {
     if (cur.video || !running) return;
     let raf = 0;
@@ -131,7 +132,6 @@ export function Testimonials() {
   }, [active, running, cur.video, go]);
   useEffect(() => {
     if (bar.current) bar.current.style.transform = 'scaleX(0)';
-    setHover(false); // the pointer was over the previous card
   }, [active]);
 
   // Swipe on touch screens.
@@ -167,10 +167,6 @@ export function Testimonials() {
         <div>
           <span className="eyebrow">{r.eyebrow}</span>
           <h2 className="h2" id="tv-title">{r.heading}</h2>
-        </div>
-        <div className="tv__nav">
-          <button className="tv__arrow" onClick={() => go(-1)} aria-label={r.prev}><Icon name="arrowLeft" size={18} /></button>
-          <button className="tv__arrow" onClick={() => go(1)} aria-label={r.next}><Icon name="arrowRight" size={18} /></button>
         </div>
       </div>
 
@@ -210,8 +206,6 @@ export function Testimonials() {
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${n}`}
               onClick={open ? undefined : () => go(o)}
-              onMouseEnter={open ? () => setHover(true) : undefined}
-              onMouseLeave={open ? () => setHover(false) : undefined}
             >
               <div className="tv__media">
                 <Media item={item} open={open} playing={visible && !paused} muted={muted} onEnded={() => go(1)} onTime={(p) => { if (open && bar.current) bar.current.style.transform = `scaleX(${p})`; }} />
@@ -257,13 +251,9 @@ export function Testimonials() {
         })}
       </div>
 
-      <div className="wrap tv__foot" data-reveal>
-        <div className="tv__dots" role="tablist">
-          {testimonials.map((x, i) => (
-            <button key={x.client} role="tab" aria-selected={i === mod(active, n)} aria-label={fmt(r.show, {n: i + 1})} onClick={() => go(i - mod(active, n))} />
-          ))}
-        </div>
-        <p className="note">{r.note}</p>
+      <div className="wrap tv__nav" data-reveal>
+        <button className="tv__arrow" onClick={() => go(-1)} aria-label={r.prev}><Icon name="arrowLeft" size={18} /></button>
+        <button className="tv__arrow" onClick={() => go(1)} aria-label={r.next}><Icon name="arrowRight" size={18} /></button>
       </div>
     </section>
   );

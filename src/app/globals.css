@@ -365,14 +365,16 @@ html.lenis, html.lenis body { height: auto; }
 .foot ul.foot__social { flex-direction: row; gap: 10px; }
 .foot__social a { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--ink); background: #fff; transition: background .25s, color .25s, border-color .25s, transform .25s var(--ease); }
 .foot__social a:hover { background: var(--brand); border-color: var(--brand); color: #fff; transform: translateY(-2px); }
-.copy { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--muted); font-size: 13px; padding: 24px 0 40px; border-top: 1px solid var(--line); }
+.copy { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--muted); font-size: 13px; padding: 24px 0; border-top: 1px solid var(--line); }
+/* The copyright row ends the page: no section padding under it. */
+.contact-sec { padding-bottom: 0; }
 @media (max-width: 1100px) { .cta { grid-template-columns: 1fr; } }
 @media (max-width: 960px) { .foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 32px; } .foot__brand { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .foot { grid-template-columns: minmax(0, 1fr); padding: 48px 0 36px; } }
 @media (max-width: 760px) {
   .cta__panel { padding: 24px; border-radius: 26px; } .cta__panel > p { font-size: 15px; } .cta__lines, .cta__dots { display: none; }
   .form { padding: 20px; border-radius: 26px; } .row2 { grid-template-columns: 1fr; }
-  .copy { padding-bottom: 110px; }
+  .copy { padding-bottom: 92px; } /* clears the sticky bar (68px + 12px offset) */
 }
 
 /* ---------- Sticky bar + consent ---------- */
@@ -662,6 +664,9 @@ main > section { overflow-x: clip; }
 .gantt-box [role="button"] { cursor: pointer; outline: none; }
 .gantt-box g[role="button"]:focus-visible > rect:first-child { stroke: var(--brand); stroke-width: 2; }
 .g-row text, .g-col text { transition: fill .3s; }
+/* Phase names, in viewBox units: larger where the chart is drawn smaller, so they stay readable. */
+.g-label { font-size: 18px; }
+@media (max-width: 1180px) { .g-label { font-size: 21px; } }
 .g-clip { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.1s var(--ease) var(--d, 0ms); }
 .gantt-box.is-drawn .g-clip { transform: none; }
 .g-marker { transition: transform .55s var(--ease); }
@@ -690,7 +695,7 @@ main > section { overflow-x: clip; }
   .gantt-m { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 8px 0 16px; padding: 0; }
   .gantt-m > li { border-radius: 14px; transition: background .25s; }
   .gantt-m > li.on { background: rgba(255,102,51,.09); }
-  .gm-head { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; font-family: var(--font-display); font-weight: 600; font-size: 13px; color: var(--ink2); cursor: pointer; }
+  .gm-head { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; font-family: var(--font-sans); font-weight: 500; font-size: 14px; color: var(--ink2); cursor: pointer; }
   .gantt-m li.on .gm-head { color: var(--brand); }
   .gm-head:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .gantt-m .trk { position: relative; height: 4px; }
@@ -756,7 +761,9 @@ main > section { overflow-x: clip; }
 .award__txt { display: flex; flex-direction: column; gap: 6px; }
 .award__txt b { font-family: var(--font-display); font-weight: 500; font-size: 18px; line-height: 1.25; letter-spacing: -.01em; }
 .award__txt small { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-@media (max-width: 1000px) { .why__top { grid-template-columns: minmax(0, 1fr); } .why__proof { max-width: none; } }
+@media (max-width: 1100px) { .why__top { grid-template-columns: minmax(0, 1fr); } .why__proof { max-width: none; } }
+/* Tablets and small laptops: the four awards in one row rather than two oversized rows. */
+@media (min-width: 700px) and (max-width: 1100px) { .why__awards { grid-template-columns: repeat(4, minmax(0, 1fr)); } .award { min-height: 280px; } .award__img { height: 120px; } .award__txt b { font-size: 16px; } }
 @media (max-width: 560px) {
   .why__awards { gap: 10px; }
   .award { min-height: 236px; padding: 14px 14px 16px; }
@@ -769,7 +776,7 @@ main > section { overflow-x: clip; }
 .wp-list { display: flex; gap: 12px; height: 440px; }
 .wp { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; padding: 26px 22px; border-radius: 26px; text-align: start; background: #fff; border: 1px solid var(--line); transition: flex-grow .7s var(--ease), background .5s, color .5s, border-color .5s, box-shadow .5s; }
 .wp:hover:not(.on) { border-color: rgba(11,11,12,.3); }
-.wp.on { flex-grow: 4.2; background: var(--dark); border-color: var(--dark); color: #fff; box-shadow: 0 30px 60px -30px rgba(11,11,12,.6); }
+.wp.on { flex-grow: 8; background: var(--dark); border-color: var(--dark); color: #fff; box-shadow: 0 30px 60px -30px rgba(11,11,12,.6); }
 .wp__top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .wp__num { font-family: var(--font-display); font-weight: 600; font-size: 15px; line-height: 1; color: var(--muted); transition: color .5s, font-size .5s var(--ease); }
 .wp.on .wp__num { color: var(--brand); font-size: 48px; }
@@ -789,7 +796,13 @@ main > section { overflow-x: clip; }
 .wp__time { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--brand); transform-origin: 0 50%; animation: wpTime var(--cycle) linear both; }
 [dir="rtl"] .wp__time { transform-origin: 100% 50%; }
 @keyframes wpTime { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (max-width: 1100px) and (min-width: 900px) { .wp { padding: 22px 16px; } .wp__tag { inset-inline-start: 18px; font-size: 18px; } .wp__body { min-width: 260px; } }
+/* Desktop: closed panels stack the number over the icon on the left, so they can be slim and the open one wider. */
+@media (min-width: 900px) {
+  .wp:not(.on) { padding-inline: 20px; }
+  .wp:not(.on) .wp__top { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .wp__tag { inset-inline-start: 22px; }
+}
+@media (max-width: 1100px) and (min-width: 900px) { .wp { padding: 22px 16px; } .wp:not(.on) { padding-inline: 14px; } .wp:not(.on) .wp__ic { width: 38px; height: 38px; border-radius: 12px; } .wp__tag { inset-inline-start: 16px; font-size: 18px; } .wp__body { min-width: 260px; } }
 @media (max-width: 899px) {
   .wp-list { flex-direction: column; height: auto; gap: 8px; }
   .wp { flex: none; padding: 18px; border-radius: 20px; }
@@ -811,7 +824,7 @@ main > section { overflow-x: clip; }
 
 /* ---------- Testimonials: story cards (see site/Testimonials.tsx) ---------- */
 .tv-sec { overflow: hidden; }
-.tv__nav { display: flex; gap: 10px; }
+.tv__nav { display: flex; justify-content: center; gap: 12px; margin-top: 28px; }
 .tv__arrow { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; transition: background .25s, transform .25s var(--ease); }
 .tv__arrow:hover { background: var(--brand); }
 .tv__arrow:active { transform: scale(.94); }
@@ -863,13 +876,6 @@ main > section { overflow-x: clip; }
 [dir="rtl"] .tv__cta a { padding: 11px 18px 11px 10px; }
 .tv__cta a span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); }
 .tv__cta a:hover { background: var(--brand); border-color: var(--brand); }
-.tv__foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
-.tv__foot .note { margin: 0; }
-.tv__dots { display: flex; gap: 8px; }
-.tv__dots button { position: relative; width: 28px; height: 24px; transition: width .3s var(--ease); }
-.tv__dots button::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 6px; border-radius: 6px; background: var(--line); transition: background .3s; }
-.tv__dots button[aria-selected="true"] { width: 44px; }
-.tv__dots button[aria-selected="true"]::before { background: var(--brand); }
 .tv--mid .tv__quote { font-size: 16px; }
 .tv--mid .tv__logo { width: 104px; height: 104px; padding: 14px; border-radius: 24px; }
 .tv--mid .tv__panel { padding: 22px 18px 12px 22px; }
@@ -887,7 +893,7 @@ main > section { overflow-x: clip; }
 .tv--narrow .tv__logo--sm { width: 56px; height: 56px; padding: 8px; border-radius: 16px; }
 .tv--narrow .tv__body { padding: 14px 0; gap: 12px; }
 .tv--narrow .tv__rating { font-size: 15px; }
-@media (max-width: 760px) { .head .tv__nav { display: none; } .tv__foot { justify-content: center; } }
+@media (max-width: 760px) { .tv__nav { margin-top: 20px; } .tv__arrow { width: 46px; height: 46px; } }
 
 /* ---------- Custom dropdowns (see components/Dropdown.tsx) ---------- */
 .dd { position: relative; }

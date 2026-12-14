@@ -116,7 +116,7 @@ export function Contact() {
   const privacy = <a href="/privacy" hrefLang="en">{t.common.privacy}</a>;
 
   return (
-    <section id="contact" ref={ref} className="sec" aria-labelledby="cta-title">
+    <section id="contact" ref={ref} className="sec contact-sec" aria-labelledby="cta-title">
       <div className="wrap">
         <div className="cta">
           <div className="cta__panel" data-reveal="left">

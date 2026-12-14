@@ -108,8 +108,9 @@ export function Process() {
               return (
                 <g key={ph.name} {...pick(i)} className="g-row">
                   <rect x={0} y={TOP + ROW * i} width={1240} height={ROW} fill="transparent" />
-                  <text x={X0 - 34 - GAP} y={y + 7} textAnchor="end" fontFamily="var(--font-display)" fontWeight="600" fontSize={Math.min(20, ROW * 0.34)} fill={now ? O : INK}>{ph.name}</text>
-                  <line x1={X0 - 24 - GAP} x2={X0 - 6 - GAP} y1={y} y2={y} stroke={now ? O : INK} strokeWidth="3" strokeLinecap="round" />
+                  {/* Same font as the legend; three dots lead from the name to its bar. */}
+                  <text className="g-label" x={X0 - 34 - GAP} y={y + 6} textAnchor="end" fontFamily="var(--font-sans)" fontWeight={now ? 600 : 500} fill={now ? O : INK}>{ph.name}</text>
+                  {[0, 1, 2].map((d) => <circle key={d} cx={X0 - 22 - GAP + d * 7} cy={y} r="2.2" fill={now ? O : INK} />)}
                   <line x1={from} x2={to} y1={y} y2={y} stroke={INK} strokeOpacity=".08" strokeWidth="4" strokeLinecap="round" />
                   <line clipPath={`url(#bar${i})`} x1={from} x2={to} y1={y} y2={y} stroke={now ? O : INK} strokeWidth={now ? 6 : 4} strokeLinecap="round" strokeDasharray={DASH} />
                 </g>
