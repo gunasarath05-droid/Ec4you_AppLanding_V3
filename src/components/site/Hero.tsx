@@ -161,6 +161,7 @@ export function Hero() {
       const st = stage.current, cp = copy.current;
       if (!st || !cp) return;
       if (innerWidth < 900) {
+        if (word.current) word.current.style.fontSize = '';
         // Phones and tablets: fit the phone (and its ring) into the space between
         // the copy and the wordmark, whatever the screen height. Its foot may tuck
         // a little behind the wordmark, as on desktop.
@@ -177,8 +178,26 @@ export function Hero() {
         st.style.top = `${from + Math.max(0, (room - PHONE_H * scale) / 2)}px`;
         return;
       }
-      st.style.scale = '';
       st.style.top = '';
+      // Short screens (laptops): keep the phone inside the viewport, and shrink
+      // the wordmark if it would run into the copy above it.
+      const mark = word.current, wr = wordRow.current;
+      if (mark && wr) {
+        mark.style.fontSize = '';
+        const over = cp.getBoundingClientRect().bottom + 20 - wr.getBoundingClientRect().top;
+        if (over > 0) {
+          const f = parseFloat(getComputedStyle(mark).fontSize);
+          mark.style.fontSize = `${Math.max(64, f - over / 0.8)}px`;
+        }
+      }
+      st.style.scale = '';
+      const base = parseFloat(getComputedStyle(st).scale) || 1;
+      let floor = innerHeight - 24;
+      // If the buttons sit under the phone, stop the phone above them.
+      const acts = wr?.lastElementChild?.getBoundingClientRect();
+      const ph = phone.current?.getBoundingClientRect();
+      if (acts && ph && acts.right > ph.left && acts.left < ph.right) floor = Math.min(floor, acts.top - 20);
+      st.style.scale = String(clamp((floor - st.getBoundingClientRect().top) / PHONE_H, 0.6, base));
       const scale = st.offsetWidth ? st.getBoundingClientRect().width / st.offsetWidth : 1;
       const sr = st.getBoundingClientRect();
       const cr = cp.getBoundingClientRect();

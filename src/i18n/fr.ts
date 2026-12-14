@@ -275,11 +275,6 @@ export const fr: Dict = {
     eyebrow: 'Demande reçue',
     heading: 'Merci — nous avons bien reçu les détails de votre projet.',
     body: 'Notre équipe examinera votre demande et vous reviendra pour planifier un appel découverte.',
-    steps: [
-      ['Nous examinons votre demande', 'Objectifs, plateformes, intégrations et portée.'],
-      ['Appel découverte', 'Un court appel pour comprendre votre entreprise et vos utilisateurs.'],
-      ['Proposition et estimation', 'Un plan sur mesure avec étapes et estimation.'],
-    ],
     whatsapp: 'Vous préférez WhatsApp? Écrivez-nous',
     back: 'Retour à l’accueil',
   },

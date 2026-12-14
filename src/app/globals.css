@@ -396,6 +396,8 @@ html.lenis, html.lenis body { height: auto; }
 .sub-top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: calc(env(safe-area-inset-top,0px) + 18px) clamp(16px,4vw,56px) 18px; background: rgba(255,255,255,.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .sub-top__back { display: inline-flex; gap: 8px; align-items: center; color: var(--ink2); font-size: 14px; }
 .sub { width: min(760px, 100% - 40px); margin: 0 auto; padding: clamp(56px, 9vw, 110px) 0; }
+/* No footer (thank-you): the page fills the screen with its content centred. */
+.sub--full { min-height: calc(100svh - 77px); display: grid; place-items: center; }
 .sub-foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 28px clamp(16px,4vw,56px) calc(env(safe-area-inset-bottom,0px) + 28px); border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .sub-foot nav { display: flex; gap: 22px; flex-wrap: wrap; } .sub-foot a:hover { color: var(--ink); }
 .ty { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0; }
@@ -403,10 +405,6 @@ html.lenis, html.lenis body { height: auto; }
 .ty .eyebrow { margin-bottom: 14px; }
 .ty h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(32px, 4.4vw, 52px); letter-spacing: -.02em; line-height: 1.1; }
 .ty__body { color: var(--ink2); font-size: 17px; max-width: 540px; margin-top: 18px; }
-.ty__steps { list-style: none; margin: 44px 0 0; padding: 0; width: 100%; display: grid; gap: 12px; text-align: start; }
-.ty__steps li { display: flex; gap: 16px; padding: 18px 20px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
-.ty__steps li > span { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 600; font-size: 13px; }
-.ty__steps b { font-family: var(--font-display); font-weight: 600; } .ty__steps p { margin-top: 2px; color: var(--ink2); font-size: 14px; }
 .ty__acts { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .legal h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(32px, 4vw, 48px); letter-spacing: -.02em; }
 .legal__meta { color: var(--muted); font-size: 14px; margin: 8px 0 40px !important; }
@@ -477,7 +475,7 @@ main > section { overflow-x: clip; }
 .bbtn--line:hover { border-color: var(--ink); }
 
 /* ---------- Hero: launch scene (see site/Hero.tsx) ---------- */
-.lh { --edge: max(20px, calc((100% - 1280px) / 2)); --st-r: max(0px, calc(var(--edge) - 20px)); --st-s: 1;
+.lh { --edge: max(20px, calc((100% - 1280px) / 2)); --st-r: max(0px, calc(var(--edge) - 20px)); --st-s: .9; --lh-top: calc(var(--nav-h) + clamp(24px, 6vh, 64px));
   position: relative; height: 100svh; min-height: 640px; margin-top: calc(-1 * var(--nav-h)); }
 .lh__pin { position: relative; height: 100%; overflow: hidden; background: var(--bg); }
 .lh__bg { position: absolute; inset: 0; pointer-events: none;
@@ -487,16 +485,17 @@ main > section { overflow-x: clip; }
 .lh__stage { position: absolute; inset: 0; z-index: 1; isolation: isolate; perspective: 1400px; pointer-events: none; }
 .lh__inner { position: absolute; top: 11%; width: 760px; height: 640px; transform-style: flat; scale: var(--st-s); }
 @media (min-width: 900px) {
-  .lh__inner { right: var(--st-r); transform-origin: 100% 0; }
+  /* The phone's top lines up with the chips (same offset as .lh__copy). */
+  .lh__inner { top: var(--lh-top); right: var(--st-r); transform-origin: 100% 0; }
   [dir="rtl"] .lh__inner { right: auto; left: var(--st-r); transform-origin: 0 0; }
 }
-@media (min-width: 900px) and (max-width: 1180px) { .lh { --st-s: .84; } }
+@media (min-width: 900px) and (max-width: 1180px) { .lh { --st-s: .78; } }
 .lh__haze { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(50% 46% at 68% 58%, rgba(255,255,255,.35), rgba(255,255,255,.82) 70%); }
 .lh__hint { position: absolute; z-index: 3; top: 30%; inset-inline-end: calc(var(--st-r) + 380px * var(--st-s)); transform: translateX(50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--ink2); white-space: nowrap; }
 [dir="rtl"] .lh__hint { transform: translateX(-50%); }
 .bob { animation: bob 1.6s ease-in-out infinite; color: var(--brand); }
 @keyframes bob { 50% { transform: translateY(6px); } }
-.lh__copy { position: absolute; z-index: 4; inset-inline-start: var(--edge); top: calc(var(--nav-h) + clamp(24px, 6vh, 64px)); width: min(410px, 88vw); }
+.lh__copy { position: absolute; z-index: 4; inset-inline-start: var(--edge); top: var(--lh-top); width: min(410px, 88vw); }
 .lh__copy h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 3vw, 44px); line-height: 1.08; letter-spacing: -.025em; margin: 16px 0 16px; }
 .lh__copy > p { color: var(--ink2); font-size: 16px; max-width: 350px; }
 .lh__stats { position: relative; display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }

@@ -27,7 +27,8 @@ function fill(s: string, parts: Record<string, ReactNode>) {
  * Final CTA + lead form + footer. Posts to /api/lead; on success the visitor
  * goes to the thank-you page in their language (which fires the conversion once).
  * If delivery isn't configured, the enquiry is drafted in the visitor's mail app
- * instead — in English, since it goes to our team.
+ * instead — in English, since it goes to our team — and the visitor still goes
+ * on to the thank-you page.
  */
 function mailtoFallback(data: FormData) {
   const subject = encodeURIComponent(`App project enquiry: ${String(data.get('service') || 'General')}`);
@@ -95,8 +96,12 @@ export function Contact() {
       }
       const {reason} = await res.json().catch(() => ({reason: ''}));
       if (reason === 'not_configured') {
+        // No delivery set up: draft the enquiry in the visitor's mail app, then
+        // still land on the thank-you page. The conversion flag is not set,
+        // because the lead has not actually reached us.
         mailtoFallback(d);
         setState('sent');
+        setTimeout(() => router.push(href(locale, '/thank-you')), 400);
         return;
       }
       setState('failed');

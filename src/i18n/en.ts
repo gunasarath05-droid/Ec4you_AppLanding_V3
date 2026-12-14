@@ -291,11 +291,6 @@ export const en = {
     eyebrow: 'Enquiry received',
     heading: 'Thanks — we’ve got your project details.',
     body: 'Our team will review your brief and get back to you to arrange a discovery call.',
-    steps: [
-      ['We review your brief', 'Goals, platforms, integrations and scope.'],
-      ['Discovery call', 'A short call to understand your business and users.'],
-      ['Proposal & estimate', 'A tailored plan with milestones and an estimate.'],
-    ] as [string, string][],
     whatsapp: 'Prefer WhatsApp? Message us',
     back: 'Back to the homepage',
   },
