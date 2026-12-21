@@ -27,37 +27,26 @@ export const brand = {
 };
 
 /**
- * Client logos from www.ec4you.in, trimmed and resized into /public/clients.
+ * Client logos shown in "Trusted by" (the list the team chose), trimmed and
+ * resized into /public/clients. Other files there are still used elsewhere
+ * (e.g. testimonial logos).
  * [file, name, width, height] — dimensions are the WebP's, for layout without shift.
  */
 export const clients: [string, string, number, number][] = [
-  ['client-01', 'TexValley', 360, 73],
-  ['client-04', 'Blackboxes', 360, 88],
-  ['client-02', 'MV Associates', 264, 120],
-  ['client-05', 'EcoKlien', 269, 120],
-  ['client-06', 'GOGOCamping', 360, 77],
-  ['client-07', 'Thidal Build Foundations', 120, 120],
-  ['client-08', 'KT Decolor', 300, 101],
   ['client-17', 'Relux Electric', 270, 120],
-  ['client-09', 'Netaji Vidhyalayam', 120, 120],
-  ['client-10', 'Abikiran Adds', 227, 120],
-  ['client-20', 'SGV Associates', 360, 84],
-  ['client-11', 'EC4RAS', 91, 120],
-  ['client-12', 'RT Eco', 235, 120],
-  ['client-13', 'Unison', 96, 120],
-  ['client-14', 'Babee World', 300, 44],
-  ['client-18', 'RT Pure', 268, 120],
-  ['client-15', 'G2', 249, 120],
-  ['client-16', 'Promise', 94, 120],
-  ['client-19', 'Sakyaa', 300, 91],
-  ['client-03', 'Arun', 120, 120],
   ['client-21', 'SVJ', 172, 120],
-  ['client-22', 'The Detailing Mafia', 300, 93],
-  ['client-23', 'Upscalenet', 202, 120],
-  ['client-24', 'SK Residency', 142, 120],
-  ['client-25', 'Vishaka Constructions', 297, 34],
-  ['client-26', 'Kanna Land Promoters', 241, 78],
-  ['client-27', 'FlowKlien', 300, 116],
+  ['client-09', 'Netaji Vidhyalayam School', 120, 120],
+  ['client-05', 'EcoKlien', 269, 120],
+  ['client-11', 'EC4RAS', 91, 120],
+  ['client-13', 'Unison', 96, 120],
+  ['client-22', 'The Detailing Mafia, Tambaram', 300, 93],
+  ['client-03', 'Arun Marine', 120, 120],
+  ['client-28', 'Gideon Automotive', 249, 120],
+  ['client-29', 'Madras Modern Tourism', 328, 120],
+  ['client-30', 'Ariviya', 360, 86],
+  ['client-07', 'Thidal Build Foundations', 120, 120],
+  ['client-06', 'GOGOCamping', 360, 77],
+  ['client-25', 'Vishaka Constructions', 139, 120],
 ];
 
 /**

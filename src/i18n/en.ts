@@ -160,7 +160,6 @@ export const en = {
     note: 'Verified Google reviews from EC4YOU clients.',
     /** Labels for the three facts in the open card. */
     labels: ['Service', 'Rating', 'Source'],
-    rating: '{n} / 5',
     source: 'Google review',
     inspired: 'Inspired by this story?',
     cta: 'Start your project',
@@ -188,6 +187,8 @@ export const en = {
     buildCenter: ['We build apps that', 'clear the way.'],
     listLabel: 'Common bottlenecks',
     buildListLabel: 'What we build to remove them',
+    /** The tags in What we build: the services we offer. */
+    buildTags: ['Custom Mobile Apps', 'UI/UX & Product Design', 'AI-Powered Apps & Agents', 'CRM & Enterprise Systems', 'E-commerce & Industry Apps'],
     items: [
       {title: 'Ideas get lost between business and tech teams.', body: 'Requirements change hands so often that the app ships solving the wrong problem.'},
       {title: 'Users try the app once, then delete it.', body: 'Confusing flows and slow screens undo months of work in a few seconds.'},
@@ -201,11 +202,11 @@ export const en = {
     heading: 'Apps for every industry',
     intro: 'Purpose-built digital products that simplify operations, connect customers, and unlock new business opportunities.',
     items: [
-      {icon: 'smartphone', title: 'Custom Mobile Apps', body: 'Native iOS and Android, or one cross-platform app with Flutter or React Native.'},
-      {icon: 'pen', title: 'UI/UX & Product Design', body: 'Research-led journeys, prototypes and polished interfaces people enjoy using.'},
-      {icon: 'brain', title: 'AI-Powered Apps & Agents', body: 'Assistants, smart search and agents that handle repetitive work.'},
-      {icon: 'users', title: 'CRM & Enterprise Systems', body: 'AI-powered CRM, AMC management and internal tools in one connected platform.'},
-      {icon: 'bag', title: 'E-commerce & Industry Apps', body: 'Real estate, healthcare, education, manufacturing and retail apps built to convert.'},
+      {icon: 'truck', title: 'CRM for Logistics, Real Estate & more', body: 'Track leads, deals, shipments and site visits in one connected CRM, with AI follow-ups.'},
+      {icon: 'graduation', title: 'Education & EdTech', body: 'Learning apps, live classes, student portals and fee management for schools and institutes.'},
+      {icon: 'stethoscope', title: 'Hospital & Healthcare', body: 'Appointment booking, patient records, telemedicine and pharmacy apps.'},
+      {icon: 'bag', title: 'E-commerce & Retail', body: 'Shopping apps with fast checkout, offers, loyalty and delivery tracking.'},
+      {icon: 'factory', title: 'Manufacturing & Field Service', body: 'AMC management, service tickets, technician apps and plant dashboards.'},
     ] as {icon: IconName; title: string; body: string}[],
   },
 

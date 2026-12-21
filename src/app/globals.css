@@ -43,7 +43,9 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .wrap { width: min(1280px, 100% - 40px); margin-inline: auto; }
-.sec { padding: clamp(64px, 8vw, 112px) 0; }
+/* One vertical rhythm for every section: --sec-y above and below (smaller on phones, see the end of this file). */
+:root { --sec-y: clamp(64px, 8vw, 112px); }
+.sec { padding: var(--sec-y) 0; }
 .sec--alt { background: var(--bg2); }
 .sec--dark { background: var(--dark); color: #fff; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -85,6 +87,13 @@ html.lenis, html.lenis body { height: auto; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--bg2); color: var(--ink2); }
 .chip--dark { background: transparent; border: 1px solid rgba(255,255,255,.2); color: #fff; }
+/* Hero platform chips: white pills with the platform's mark, a fine border and a soft lift; orange edge on hover. */
+.chips--hero { gap: 10px; }
+.chip--hero { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; font-size: 14px; font-weight: 600; color: var(--ink);
+  background: #fff; border: 1px solid rgba(11, 11, 12, .1); box-shadow: 0 1px 2px rgba(11, 11, 12, .05), 0 8px 20px -10px rgba(11, 11, 12, .22);
+  transition: border-color .25s, box-shadow .25s, transform .25s var(--ease); }
+.chip--hero img { width: 16px; height: 16px; flex: none; }
+.chip--hero:hover { transform: translateY(-2px); border-color: rgba(255, 102, 51, .5); box-shadow: 0 0 0 3px rgba(255, 102, 51, .1), 0 10px 22px -10px rgba(255, 102, 51, .45); }
 .mrow { padding: 9px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-weight: 600; }
 
 /* Swipe rows (phones) */
@@ -174,11 +183,62 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- What we build (see site/Problems.tsx) ----------
    Centred heading; the services float around it as flat grey tags. */
-.wb { position: relative; min-height: max(100svh, 760px); background: #fff; display: grid; place-items: center; padding: 120px 20px; overflow: hidden; }
+.wb { position: relative; min-height: max(100svh, 760px); background: #fff; display: grid; place-items: center; padding: var(--sec-y) 20px; overflow: hidden; }
+/* Line-art app pieces (site/WbArt.tsx) around the edges. Each piece keeps `rotate` for its tilt and
+   `translate` for its float, so the container's `transform` is free for the scroll parallax. */
+.wb__art { position: absolute; inset: 0; z-index: 0; pointer-events: none; will-change: transform; }
+/* Each piece: pops in (scale + opacity, staggered by --n), floats (`translate`), and leans toward the pointer
+   by its depth --d (`transform`, from --mx/--my set on .wb__art). */
+.wbx { position: absolute; display: block; opacity: 0; scale: .5;
+  transform: translate3d(calc(var(--mx, 0) * var(--d, 10) * 1px), calc(var(--my, 0) * var(--d, 10) * 1px), 0);
+  transition: opacity .6s var(--ease), scale .9s cubic-bezier(.34, 1.56, .64, 1);
+  transition-delay: calc(var(--n, 0) * 90ms);
+  animation: wbx-float 7s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -1.3s); }
+.wb__art.is-on .wbx { opacity: 1; scale: 1; }
+/* A faint dot grid at the edges (clear behind the heading) and a warm glow under it. */
+.wb::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(rgba(23, 24, 28, .13) 1.2px, transparent 1.6px) 0 0 / 24px 24px;
+  mask: radial-gradient(ellipse 52% 46% at 50% 50%, transparent 35%, #000 100%); }
+.wb::after { content: ""; position: absolute; z-index: 0; pointer-events: none; left: 50%; top: 50%; width: min(760px, 90vw); aspect-ratio: 2;
+  translate: -50% -50%; background: radial-gradient(closest-side, rgba(255, 102, 51, .10), transparent); }
+.wbx svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes wbx-float { 50% { translate: 0 -10px; } }
+.wbx--phone  { width: 120px; left: 4%;   top: 14%; rotate: -10deg; }
+.wbx--chart  { width: 210px; right: 4%;  top: 9%;  rotate: 6deg; }
+.wbx--chat   { width: 120px; right: 6%;  top: 44%; rotate: -4deg; }
+.wbx--cal    { width: 140px; left: 3.5%; top: 54%; rotate: 7deg; }
+.wbx--toggle { width: 100px; left: 19%;  top: 85%; rotate: -6deg; }
+.wbx--pie    { width: 100px; right: 17%; top: 84%; rotate: 8deg; }
+.wbx--code   { width: 160px; right: 3.5%; top: 66%; rotate: -5deg; }
+.wbx--spark1 { width: 18px;  left: 31%;  top: 9%; }
+.wbx--spark2 { width: 16px;  right: 29%; top: 91%; }
+/* Small motions inside the pieces: the orange bar breathes, the chat dots type, the switch flips. */
+.wbx__grow { transform-box: fill-box; transform-origin: 50% 100%; animation: wbx-grow 3.2s ease-in-out infinite; }
+@keyframes wbx-grow { 50% { transform: scaleY(.72); } }
+.wbx__dot { animation: wbx-type 1.4s ease-in-out infinite; }
+.wbx__dot:nth-of-type(2) { animation-delay: .2s; } .wbx__dot:nth-of-type(3) { animation-delay: .4s; }
+@keyframes wbx-type { 0%, 60%, 100% { opacity: 1; } 30% { opacity: .35; } }
+.wbx__knob { animation: wbx-flip 4s var(--ease) infinite; }
+@keyframes wbx-flip { 0%, 40% { transform: none; } 50%, 90% { transform: translateX(-46px); } }
+/* Narrow desktops: the tags reach the edges, so only the phone and the chart stay, at the sides of the heading. */
+@media (max-width: 1180px) {
+  .wbx--chat, .wbx--cal, .wbx--toggle, .wbx--pie, .wbx--code { display: none; }
+  .wbx--phone { width: 96px; left: 1%; top: 37%; }
+  .wbx--chart { width: 170px; right: -2%; top: 39%; }
+}
+/* Phones and tablets: the top padding sits under the nav, so three small pieces line the bottom instead. */
+@media (max-width: 899px) {
+  .wbx--phone, .wbx--chart, .wbx--spark1, .wbx--spark2 { display: none; }
+  .wbx--cal, .wbx--chat, .wbx--toggle { display: block; top: auto; }
+  .wbx--cal    { width: 72px; left: 14px; bottom: 10px; }
+  .wbx--toggle { width: 66px; left: calc(50% - 33px); bottom: 22px; }
+  .wbx--chat   { width: 74px; right: 14px; left: auto; bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .wbx, .wbx__grow, .wbx__dot, .wbx__knob { animation: none; } }
 .wb__head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
 .wb__title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 4.6vw, 68px); line-height: 1.04; letter-spacing: -.035em; color: var(--ink); }
 /* The tags sit in a fixed-size box centred on the heading, so they stay close to it on wide screens. */
-.wb__tags { list-style: none; margin: auto; padding: 0; position: absolute; inset: 0; width: min(1040px, 100%); height: min(100%, 700px); }
+.wb__tags { list-style: none; margin: auto; padding: 0; position: absolute; z-index: 1; inset: 0; width: min(1040px, 100%); height: min(100%, 700px); }
 .wb__tag { position: absolute; display: flex; align-items: center; gap: 12px; padding: 15px 20px; background: #f3f3f3; color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.35; white-space: nowrap; }
 .wb__tag svg { flex: none; color: var(--brand); }
 .wb__tag.s0 { top: 12%; inset-inline-start: 6%; }
@@ -189,9 +249,9 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Phones and tablets: heading, then the tags stacked and offset left/right */
 @media (max-width: 899px) {
-  .wb { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 88px 20px; }
+  .wb { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 36px; padding: var(--sec-y) 20px 96px; } /* room below for the line-art pieces */
   .wb__title { font-size: clamp(30px, 8vw, 44px); }
-  .wb__tags { position: static; width: 100%; height: auto; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+  .wb__tags { position: relative; inset: auto; width: 100%; height: auto; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
   .wb__tag { position: static; align-self: flex-start; white-space: normal; padding: 13px 16px; font-size: 15px; }
   .wb__tag.s1, .wb__tag.s3 { align-self: flex-end; }
   .wb__tag.s4 { align-self: center; }
@@ -547,19 +607,49 @@ main > section { overflow-x: clip; }
 @media (max-width: 400px) { .lh__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; } .lh__stats dd { font-size: 17px; } .lh__stats dt { font-size: 11px; line-height: 1.35; } }
 
 /* ---------- Trusted by: client logo rows (see site/Trust.tsx) ---------- */
-.logos { padding: clamp(64px, 8vw, 104px) 0; background: var(--bg2); overflow: hidden; }
+.logos { padding: var(--sec-y) 0; background: var(--bg2); overflow: hidden; }
 .logos__head { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
 .logos__title { max-width: 30ch; font-family: var(--font-display); font-weight: 600; font-size: clamp(22px, 2.3vw, 32px); line-height: 1.25; letter-spacing: -.01em; }
-.logos__rows { display: flex; flex-direction: column; gap: 16px; margin-top: 34px; padding: 10px 0 24px; /* room for the hover lift and shadow, which the edge mask would clip */ -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-.logos__row { display: flex; width: max-content; animation: logos-scroll 60s linear infinite; }
-.logos__row--rev { animation-direction: reverse; animation-duration: 70s; }
-.logos__track { display: flex; gap: 16px; padding: 0 8px; margin: 0; list-style: none; }
-.logos__item { flex: none; width: 190px; height: 92px; border-radius: 18px; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 14px 22px; transition: border-color .3s, transform .3s var(--ease), box-shadow .3s; }
-.logos__item:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(11,11,12,.3); }
-.logos__item img { width: auto; height: auto; max-width: 100%; max-height: 58px; object-fit: contain; }
-@keyframes logos-scroll { to { transform: translateX(-50%); } }
-@media (max-width: 899px) { .logos__item { width: 150px; height: 76px; padding: 12px 18px; } .logos__item img { max-height: 48px; } .logos__track { gap: 12px; padding: 0 6px; } .logos__rows { gap: 12px; } }
-@media (prefers-reduced-motion: reduce) { .logos__row { animation: none; } .logos__rows { overflow-x: auto; } }
+/* Half-circle stage (see site/Trust.tsx): drawn in a 1120 × 600 space, placed in percentages. */
+.orb { position: relative; width: min(1120px, 100%); aspect-ratio: 1120 / 600; margin: 28px auto 0; container-type: inline-size; }
+.orb__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+.orb__ring { fill: none; stroke: rgba(11,11,12,.09); stroke-width: 1.5; }
+.orb__disc { fill: none; stroke: rgba(255,102,51,.18); stroke-width: 1.5; }
+.orb__dot { fill: #d4d4d8; }
+.orb__spin { transform-box: view-box; transform-origin: 50% 91.333%; animation: orb-spin var(--dur, 90s) linear infinite; animation-direction: var(--dir, normal); }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+.orb__list { list-style: none; margin: 0; padding: 0; }
+/* Each item is centred on its point on the ring (translate, so the reveal's transform is free); the pill floats inside it. */
+.orb__item { position: absolute; display: flex; translate: -50% -50%; }
+.orb__item .orb__pill { animation: orb-float 6.5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.7s); }
+@keyframes orb-float { 50% { translate: 0 -7px; } }
+.orb__pill { flex: none; width: max(112px, 14.28cqw); height: max(42px, 5.18cqw); border-radius: 16px; background: #fff; border: 1px solid rgba(11,11,12,.06); box-shadow: 0 1px 2px rgba(11,11,12,.04), 0 16px 32px -18px rgba(11,11,12,.25); display: flex; align-items: center; justify-content: center; padding: 8px 16px; }
+.orb__pill img { width: auto; height: calc(var(--lh, 52px) * .76); max-width: 100%; object-fit: contain; }
+.orb__centre { position: absolute; display: flex; translate: -50% -50%; }
+.orb__core { position: relative; flex: none; width: max(92px, 11cqw); aspect-ratio: 1; display: grid; place-items: center; }
+/* Just the mark, with two thin rings rippling out of it like waves. */
+.orb__core::before, .orb__core::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255,102,51,.5); opacity: 0; animation: orb-pulse 3.6s ease-out infinite; }
+.orb__core::after { animation-delay: 1.8s; }
+@keyframes orb-pulse { from { transform: scale(.55); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+.orb__core img { position: relative; width: 58%; height: auto; }
+.dm { display: none; }
+@media (max-width: 1100px) { .orb__pill { border-radius: 14px; padding: 6px 12px; } .orb__pill img { height: calc(var(--lh, 52px) * .64); } }
+@media (max-width: 699px) {
+  .orb { display: none; }
+  /* Diamond lattice: a 6-column grid whose rows are as tall as a column is wide. */
+  .dm { display: grid; list-style: none; margin: 10px auto 0; padding: 0; max-width: 420px; container-type: inline-size;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 6); }
+  .dm__cell { position: relative; display: grid; place-items: center; }
+  .dm__tile { position: absolute; inset: 0; margin: auto; width: 66%; height: 66%; rotate: 45deg; border-radius: 14px;
+    background: #fff; border: 1px solid rgba(15, 23, 42, .05); box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .22); }
+  .dm__cell img { position: relative; width: auto; height: auto; max-width: 62%; object-fit: contain; }
+  /* Wide wordmarks may use more width, square marks a little more height. */
+  .dm__cell img { max-height: clamp(18%, calc(40% / var(--ar, 1)), 32%); }
+  .dm__cell--core .dm__tile { background: linear-gradient(145deg, #fff, #fff3ec); border-color: rgba(255, 102, 51, .35);
+    box-shadow: 0 0 0 6px rgba(255, 102, 51, .08), 0 14px 30px -12px rgba(255, 102, 51, .45); }
+  .dm__cell--core img { max-width: 40%; max-height: 40%; }
+}
+@media (prefers-reduced-motion: reduce) { .orb__spin, .orb__item .orb__pill, .orb__core::before, .orb__core::after { animation: none; } }
 
 /* ---------- Featured products: scroll-expand scene (see site/Products.tsx) ---------- */
 .pex-head { position: absolute; z-index: 3; inset-inline: 0; top: calc(var(--nav-h) + clamp(16px, 4vh, 48px)); margin: 0 auto; will-change: transform, opacity; }
@@ -666,11 +756,46 @@ main > section { overflow-x: clip; }
 /* Phase names, in viewBox units: larger where the chart is drawn smaller, so they stay readable. */
 .g-label { font-size: 18px; }
 @media (max-width: 1180px) { .g-label { font-size: 21px; } }
+/* The legend grows the same way on smaller screens. */
+@media (max-width: 1180px) { .g-leg { font-size: 19px; } }
+@media (max-width: 899px) { .g-leg { font-size: 20px; } }
 .g-clip { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.1s var(--ease) var(--d, 0ms); }
 .gantt-box.is-drawn .g-clip { transform: none; }
-.g-marker { transition: transform .55s var(--ease); }
+.g-marker { transition: transform .6s var(--ease); }
+.g-guide { stroke: rgba(11,11,12,.06); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+/* Bars other than the selected one step back a little, so the selected phase stands out. */
+/* Every change runs on one clock (.45s, same easing as the band and marker), so selecting a phase is one smooth move. */
+.g-ink, .g-hot { transition: opacity .45s var(--ease); }
+.g-hot { opacity: 0; }
+.g-row.is-now .g-hot { opacity: 1; }
+.g-row.is-now .g-ink { opacity: .12; } /* a faint track for the orange to draw over */
+/* Draw-in: the orange layer's clip grows from the left when selected; when deselected it fades out, then resets. */
+.g-hotclip { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform 0s .45s; }
+.g-hotclip.on { transform: none; transition: transform .8s var(--ease); }
+.g-row:not(.is-now) .g-ink { opacity: .58; }
+.g-row:not(.is-now):hover .g-ink { opacity: 1; }
+/* The selected phase's dotted tail flows forward: the work is still going on. */
+.g-row.is-now .g-tail { animation: g-flow .7s linear infinite; }
+@keyframes g-flow { to { stroke-dashoffset: -11; } }
+.g-pulse { transform-box: fill-box; transform-origin: center; animation: g-pulse 2s ease-out infinite; }
+@keyframes g-pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .g-row.is-now .g-tail, .g-pulse { animation: none; } .g-hotclip { transition: none; } }
 .g-band { transition: y .45s var(--ease); }
-.gantt-m { display: none; }
+.gantt-v { position: relative; }
+.gantt-v--gm { display: none; }
+.gantt-leg-m { display: none; }
+/* Phones: the compact chart (bigger type and strokes for its size), with an HTML legend that can wrap. */
+@media (max-width: 639px) {
+  .gantt-v--gd { display: none; }
+  .gantt-v--gm { display: block; }
+  .gantt-v--gm .g-label { font-size: 21px; }
+  .gantt-glass { border-radius: 16px; }
+  .gantt-leg-m { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: #71717A; }
+  .gantt-leg-m li { display: inline-flex; align-items: center; gap: 8px; }
+  .gantt-leg-m i { width: 22px; height: 3px; border-radius: 3px; background: var(--ink); }
+  .gantt-leg-m i.dots { background: radial-gradient(circle, var(--ink) 1.4px, transparent 1.8px) 0 50% / 6px 3px repeat-x; }
+  .gantt-leg-m i.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+}
 /* The selected phase: big number, step and a clickable progress strip; then what it delivers. */
 .phase-now { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 20px; padding: 28px 0 0; border-top: 1px solid var(--line); }
 .phase-now__side { display: flex; flex-direction: column; gap: 6px; padding-inline-end: 34px; border-inline-end: 1px solid rgba(11,11,12,.08); }
@@ -690,30 +815,13 @@ main > section { overflow-x: clip; }
 .pips button.on { max-width: 40px; background: var(--brand); }
 .pips button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 @media (max-width: 899px) {
-  .gantt-box { display: none; }
-  .gantt-m { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 8px 0 16px; padding: 0; }
-  .gantt-m > li { border-radius: 14px; transition: background .25s; }
-  .gantt-m > li.on { background: rgba(255,102,51,.09); }
-  .gm-head { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; font-family: var(--font-sans); font-weight: 500; font-size: 14px; color: var(--ink2); cursor: pointer; }
-  .gantt-m li.on .gm-head { color: var(--brand); }
-  .gm-head:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-  .gantt-m .trk { position: relative; height: 4px; }
-  /* line · dot · line: two equal lines either side of a dot in the middle */
-  .gantt-m .fill { position: absolute; top: 0; height: 100%; display: flex; align-items: center; gap: 3px; --c: var(--ink); }
-  .gantt-m .fill i { flex: 1; height: 100%; border-radius: 4px; background: var(--c); }
-  .gantt-m .fill b { flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--c); }
-  .gantt-m li.on .fill { --c: var(--brand); }
-  .gm-body { padding: 2px 12px 16px; animation: psIn .4s var(--ease); }
-  .gm-tag { color: var(--brand); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
-  .gm-body h3 { margin-top: 4px; font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.25; color: var(--ink); }
-  .gm-body > p:not(.gm-tag) { margin-top: 6px; color: var(--ink2); font-size: 14.5px; }
-  .gm-body .phase-done li { background: #fff; }
+  /* Tablets and phones: no caption under the chart. */
   .phase-now { display: none; }
   .pips { display: none; }
 }
 
 /* ---------- Technology: drift wall (see site/Technology.tsx) ---------- */
-.tech { position: relative; overflow: hidden; padding: clamp(88px, 10vw, 140px) 0 clamp(64px, 8vw, 112px); }
+.tech { position: relative; overflow: hidden; padding: var(--sec-y) 0; }
 .tech::before { content: ""; position: absolute; left: 50%; top: -280px; width: 1100px; height: 600px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255,102,51,.2), rgba(255,181,71,.07) 60%, transparent); filter: blur(30px); pointer-events: none; }
 .wall { position: relative; display: flex; flex-direction: column; gap: 30px; padding: 110px 0 30px; margin: -110px 0 -30px; /* the rows reach out by this much for the hover lift and tooltip; the mask would clip it */ -webkit-mask: linear-gradient(#000 55%, rgba(0,0,0,.5)); mask: linear-gradient(#000 55%, rgba(0,0,0,.5)); }
 .wall__row { --w: min(calc(var(--n) * 122px - 30px), calc(100% - 40px)); position: relative; width: 100%; overflow: hidden; padding: 110px 0 30px; margin: -110px 0 -30px; pointer-events: none;
@@ -727,6 +835,15 @@ main > section { overflow-x: clip; }
 .tile__icon { color: var(--brand); }
 .tile .tip { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translate(-50%, 4px); white-space: nowrap; padding: 7px 11px; border-radius: 10px; background: var(--ink); color: #fff; font-family: var(--font-sans); font-size: 12px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .tile:hover .tip { opacity: 1; transform: translate(-50%, 0); }
+/* Phones: smaller tiles and gaps, so more of the wall fits across. */
+@media (max-width: 560px) {
+  .wall { gap: 14px; }
+  .wall__row { --w: min(calc(var(--n) * 78px - 14px), calc(100% - 24px)); }
+  .wall__track { gap: 14px; padding-left: 7px; }
+  .tile { width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 10px 22px -14px rgba(11,11,12,.35), inset 0 -2px 0 rgba(11,11,12,.04); }
+  .tile__logo { width: 32px; height: 32px; }
+  .tile__icon { width: 26px; height: 26px; }
+}
 .tech__title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 20px 0; text-align: center; }
 .tech__title h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(42px, 5.6vw, 80px); line-height: 1.05; letter-spacing: -.03em; }
 .tech__title p { max-width: 520px; color: var(--ink2); font-size: clamp(16px, 1.5vw, 19px); }
@@ -784,7 +901,7 @@ main > section { overflow-x: clip; }
 .wp__tag { position: absolute; inset-inline-start: 24px; bottom: 26px; writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-display); font-weight: 600; font-size: 21px; white-space: nowrap; transition: opacity .35s; }
 [dir="rtl"] .wp__tag { transform: none; }
 .wp.on .wp__tag { opacity: 0; }
-.wp__body { position: relative; z-index: 1; margin-top: auto; min-width: 300px; display: flex; flex-direction: column; gap: 18px; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .25s, transform .3s; }
+.wp__body { position: relative; z-index: 1; margin-block: auto; padding-bottom: 20px; min-width: 300px; display: flex; flex-direction: column; gap: 18px; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .25s, transform .3s; }
 .wp.on .wp__body { opacity: 1; transform: none; transition: opacity .5s .25s, transform .6s var(--ease) .25s; }
 .wp__title { font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, 2.2vw, 32px); line-height: 1.15; letter-spacing: -.02em; }
 .wp__points { display: flex; flex-direction: column; gap: 10px; }
@@ -810,7 +927,7 @@ main > section { overflow-x: clip; }
   .wp__ic { width: 38px; height: 38px; border-radius: 12px; }
   .wp__tag { position: static; margin-top: 10px; writing-mode: horizontal-tb; transform: none; font-size: 18px; }
   .wp.on .wp__tag { display: none; }
-  .wp__body { display: none; min-width: 0; margin-top: 14px; }
+  .wp__body { display: none; min-width: 0; margin-top: 14px; padding-bottom: 0; }
   .wp.on .wp__body { display: flex; }
   .wp__title { font-size: 22px; }
   /* Closed pillars: one compact row — number, name, icon. */
@@ -862,13 +979,11 @@ main > section { overflow-x: clip; }
 .is-open .tv__panel { opacity: 1; transition: opacity .5s .3s; }
 .tv__panel h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.1; letter-spacing: -.02em; }
 .tv__role { margin-top: 8px; color: var(--subtle); font-size: 15px; }
+.tv__role--g { display: inline-flex; }
+.tv__role--g img { display: block; width: auto; height: 26px; }
 .tv__id { display: flex; align-items: center; gap: 16px; }
 .tv__body { display: flex; flex-direction: column; gap: 18px; padding: 22px 0; border-top: 1px solid rgba(255,255,255,.1); }
-.tv__rating { margin: 0; display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 500; font-size: 18px; }
 /* Google Reviews badge on a white chip, so it reads on the dark panel. */
-.tv__gbadge { display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 12px; background: #fff; }
-.tv__gbadge img { display: block; width: auto; height: 34px; }
-.tv--narrow .tv__gbadge img, .tv--mid .tv__gbadge img { height: 28px; }
 .tv__cta { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.1); }
 .tv__cta p { color: var(--subtle); font-size: 14px; }
 .tv__cta a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 10px 11px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); font-weight: 600; font-size: 15px; transition: background .25s, border-color .25s; }
@@ -880,7 +995,6 @@ main > section { overflow-x: clip; }
 .tv--mid .tv__panel { padding: 22px 18px 12px 22px; }
 .tv--mid .tv__logo--sm { width: 60px; height: 60px; padding: 8px; border-radius: 16px; }
 .tv--mid .tv__body { padding: 16px 0; gap: 14px; }
-.tv--mid .tv__rating { font-size: 16px; }
 .tv--narrow { height: auto; }
 .tv--narrow .tv__card { top: 0; height: auto; flex-direction: column; padding: 6px; border-radius: 30px; }
 .tv--narrow .tv__card.is-open { position: relative; }
@@ -891,7 +1005,6 @@ main > section { overflow-x: clip; }
 .tv--narrow .tv__panel { min-width: 0; padding: 20px 16px 12px; gap: 16px; }
 .tv--narrow .tv__logo--sm { width: 56px; height: 56px; padding: 8px; border-radius: 16px; }
 .tv--narrow .tv__body { padding: 14px 0; gap: 12px; }
-.tv--narrow .tv__rating { font-size: 15px; }
 @media (max-width: 760px) { .tv__nav { margin-top: 20px; } .tv__arrow { width: 46px; height: 46px; } }
 
 /* ---------- Custom dropdowns (see components/Dropdown.tsx) ---------- */
@@ -914,3 +1027,27 @@ main > section { overflow-x: clip; }
 .dd__list::-webkit-scrollbar { width: 10px; }
 .dd__list::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 3px solid #fff; }
 .dd--code .dd__list { inset-inline-end: auto; width: 230px; }
+
+/* ---------- Phones: tighter rhythm and smaller type ----------
+   Sections sit closer together, and titles and body text step down one size,
+   so each screen shows more and nothing feels oversized. Kept here, last, so it wins. */
+@media (max-width: 640px) {
+  :root { --sec-y: 48px; }
+  .head { margin-bottom: 24px; }
+  .head > div { gap: 12px; }
+  /* Section titles */
+  .h2 { font-size: 26px; }
+  .svc-title { font-size: 30px; }
+  .why__title { font-size: 32px; }
+  .tech__title h2 { font-size: 32px; }
+  .wb__title { font-size: 28px; }
+  .cta__panel h2 { font-size: 28px; }
+  .lh__copy h1 { font-size: 27px; }
+  /* Card and sub-titles */
+  .tv__panel h3, .case__title, .prod-id b { font-size: 22px; }
+  .wp__title { font-size: 21px; }
+  .svc-card__txt b { font-size: 19px; }
+  /* Body text */
+  .lead, .why__head p, .tech__title p { font-size: 15px; }
+  .tv__quote { font-size: 15px; }
+}

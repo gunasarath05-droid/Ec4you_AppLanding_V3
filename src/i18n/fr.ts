@@ -149,7 +149,6 @@ export const fr: Dict = {
     heading: 'Bâti sur la confiance. Conçu pour l’impact.',
     note: 'Avis Google vérifiés de clients d’EC4YOU, publiés dans leur langue d’origine.',
     labels: ['Service', 'Note', 'Source'],
-    rating: '{n} / 5',
     source: 'Avis Google',
     inspired: 'Cette histoire vous inspire?',
     cta: 'Lancer votre projet',
@@ -175,6 +174,7 @@ export const fr: Dict = {
     buildCenter: ['Nous créons des apps', 'qui lèvent ces freins.'],
     listLabel: 'Blocages fréquents',
     buildListLabel: 'Ce que nous créons pour les lever',
+    buildTags: ['Applications mobiles sur mesure', 'Design UI/UX et produit', 'Applications et agents IA', 'CRM et systèmes d’entreprise', 'Commerce en ligne et applications sectorielles'],
     items: [
       {title: 'Les idées se perdent entre les équipes d’affaires et techniques.', body: 'Les exigences changent de mains si souvent que l’application finit par régler le mauvais problème.'},
       {title: 'Les utilisateurs essaient l’application une fois, puis la suppriment.', body: 'Des parcours confus et des écrans lents anéantissent des mois de travail en quelques secondes.'},
@@ -188,11 +188,11 @@ export const fr: Dict = {
     heading: 'Des applications pour chaque secteur',
     intro: 'Des produits numériques conçus sur mesure pour simplifier vos opérations, rejoindre vos clients et ouvrir de nouvelles occasions d’affaires.',
     items: [
-      {icon: 'smartphone', title: 'Applications mobiles sur mesure', body: 'Applications natives iOS et Android, ou une seule application multiplateforme avec Flutter ou React Native.'},
-      {icon: 'pen', title: 'Design UI/UX et produit', body: 'Parcours fondés sur la recherche, prototypes et interfaces soignées que les gens aiment utiliser.'},
-      {icon: 'brain', title: 'Applications et agents IA', body: 'Assistants, recherche intelligente et agents qui prennent en charge les tâches répétitives.'},
-      {icon: 'users', title: 'CRM et systèmes d’entreprise', body: 'CRM propulsé par l’IA, gestion des contrats d’entretien et outils internes réunis sur une seule plateforme.'},
-      {icon: 'bag', title: 'Commerce en ligne et applications sectorielles', body: 'Applications pour l’immobilier, la santé, l’éducation, la fabrication et le commerce de détail, conçues pour convertir.'},
+      {icon: 'truck', title: 'CRM pour la logistique, l’immobilier et plus', body: 'Prospects, ventes, expéditions et visites suivis dans un seul CRM connecté, avec relances par IA.'},
+      {icon: 'graduation', title: 'Éducation et EdTech', body: 'Applications d’apprentissage, cours en direct, portails étudiants et gestion des frais de scolarité.'},
+      {icon: 'stethoscope', title: 'Hôpitaux et santé', body: 'Prise de rendez-vous, dossiers patients, téléconsultation et applications de pharmacie.'},
+      {icon: 'bag', title: 'Commerce en ligne et détail', body: 'Applications d’achat avec paiement rapide, offres, fidélité et suivi de livraison.'},
+      {icon: 'factory', title: 'Industrie et services terrain', body: 'Contrats de maintenance, tickets de service, applications pour techniciens et tableaux de bord d’usine.'},
     ],
   },
 

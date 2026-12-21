@@ -1,7 +1,7 @@
 'use client';
 import {useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
 import {testimonials, type Testimonial} from '@/brand';
-import {fmt, localeMeta} from '@/i18n/config';
+import {localeMeta} from '@/i18n/config';
 import {useI18n} from '@/i18n/I18nProvider';
 import {useReveals} from '@/hooks/useReveals';
 import {prefersReducedMotion} from '@/hooks/useReducedMotion';
@@ -230,16 +230,19 @@ export function Testimonials() {
                   <Logo src={item.logo} small />
                   <div>
                     <h3>{item.person ?? item.client}</h3>
-                    <p className="tv__role">{item.person ? item.client : r.source}</p>
+                    {item.person ? (
+                      <p className="tv__role">{item.client}</p>
+                    ) : (
+                      /* No named person: the review's source as the small Google Reviews mark (a transparent version for the dark card) instead of the words. */
+                      <p className="tv__role tv__role--g">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- small static badge */}
+                        <img src="/reviews/google-reviews-dark.png" alt={r.source} width={480} height={193} loading="lazy" decoding="async" />
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="tv__body">
                   <blockquote className="tv__quote" lang="en" dir="ltr">“{item.quote}”</blockquote>
-                  <p className="tv__rating">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- small static badge */}
-                    <span className="tv__gbadge"><img src="/reviews/google-reviews.png" alt="Google Reviews" width={480} height={193} loading="lazy" decoding="async" /></span>
-                    <span><span className="sr-only">{r.labels[1]}: </span>{fmt(r.rating, {n: item.stars})}</span>
-                  </p>
                 </div>
                 <div className="tv__cta">
                   <p>{r.inspired}</p>

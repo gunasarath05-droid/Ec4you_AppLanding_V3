@@ -7,6 +7,9 @@ import {onFrame} from '@/lib/scroll';
 import {track} from '@/lib/track';
 import {Icon, type IconName} from '../Icon';
 
+/** Marks for the platform chips, in the order of hero.chips. */
+const PLATFORM_ICONS = ['apple', 'android', 'flutter'];
+
 /**
  * The launch scene: one screen, not pinned. On load it plays a short intro
  * (INTRO seconds, by time, not scroll), each layer at its own rate:
@@ -281,7 +284,16 @@ export function Hero() {
         </div>
 
         <div className="lh__copy" ref={copy}>
-          <div className="chips">{hero.chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>
+          {/* Platforms: white pills with each platform's mark (order matches hero.chips: iOS, Android, Flutter). */}
+          <div className="chips chips--hero">
+            {hero.chips.map((c, i) => (
+              <span key={c} className="chip chip--hero">
+                {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG marks */}
+                <img src={`/tech/${PLATFORM_ICONS[i]}.svg`} alt="" width={16} height={16} />
+                {c}
+              </span>
+            ))}
+          </div>
           <h1 id="hero-title">{hero.titleA} <span className="accent">{hero.titleAccent}</span> {hero.titleB}</h1>
           <p>{hero.body}</p>
           <dl className="lh__stats">{hero.stats.map(([v, l]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>
