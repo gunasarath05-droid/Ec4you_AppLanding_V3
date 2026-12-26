@@ -7,9 +7,10 @@ import {prefersReducedMotion} from '@/hooks/useReducedMotion';
 import {Icon} from '../Icon';
 
 /**
- * The plan as a Gantt chart of nine overlapping phases, drawn as an even
- * staircase: every bar has the same length and reads line · dot · line, and
- * each one starts right under the dot of the bar above it. Phases that keep
+ * The plan as a Gantt chart of ten overlapping phases on a grid of eleven
+ * steps (see SPAN): each bar is a run of one-step segments with a dot at
+ * every step it crosses (line · dot · line · dot · line), so longer phases
+ * read as longer and overlapping phases share columns. Phases that keep
  * running afterwards (see ONGOING) carry on as a dotted line. The bars draw
  * themselves once when the chart scrolls into view; after that nothing moves
  * with the scroll. While nobody touches it, it steps through the phases on its
@@ -24,15 +25,25 @@ import {Icon} from '../Icon';
  * frosted-glass panel (an HTML layer under the SVG, placed in viewBox percentages).
  */
 
-const N = 9;
+const N = 10;
 const INK = '#0B0B0C', O = '#FF6633';
 /**
  * Phases that keep going after their main stretch, as a dotted line (reviews
- * and checkpoints) up to the unit where they really end. Keyed by phase index:
- * UI/UX reviews run through Development, Development fixes run through UAT,
- * and Testing & QA and Monitoring run until Handover.
+ * and checkpoints) up to the step where they really end. Keyed by phase index:
+ * UI/UX reviews run through Development, Development fixes run into Client
+ * Approval, and Testing & QA runs to the end.
  */
-const ONGOING: Record<number, number> = {1: 5, 3: 7, 4: N + 1, 7: N + 1};
+const ONGOING: Record<number, number> = {2: 6, 4: 8, 5: N + 1};
+/**
+ * Each phase's main stretch, [first step, last step], on a grid of N + 1 steps,
+ * following how the work really overlaps (the client's own chart): each phase
+ * starts a step after the one before it, Testing and Staging run side by side,
+ * and approval, release and handover follow on.
+ * R&D 0–2, Requirement & Planning 1–3, UI/UX 2–4, Architecture 3–6,
+ * Development 4–7, Testing & QA 5–8, Staging / UAT 5–8, Client Approval 6–8,
+ * Deployment 7–10, Monitoring & Handover 8–11.
+ */
+const SPAN: [number, number][] = [[0, 2], [1, 3], [2, 4], [3, 6], [4, 7], [5, 8], [5, 8], [6, 8], [7, 10], [8, 11]];
 
 type GeoIn = {
   /** viewBox width, and where the bar area starts (labels sit to its left). */
@@ -51,16 +62,25 @@ type GeoIn = {
 
 function geo(g: GeoIn) {
   const TOP = 12;
-  /** Half a bar. Bar i runs from unit i to unit i + 2 with its dot at unit i + 1, so N bars fill N + 1 units. */
+  /** One step of the grid; the chart spans N + 1 of them. */
   const UNIT = (g.XB - g.XA) / (N + 1);
-  const barX = (i: number): [number, number] => [g.XA + i * UNIT, g.XA + (i + 2) * UNIT];
+  const barX = (i: number): [number, number] => [g.XA + SPAN[i][0] * UNIT, g.XA + SPAN[i][1] * UNIT];
+  /** Line · dot · line…: one segment per step, a dot (with DOT_GAP either side) at each step in between. */
+  const dash = (i: number) => {
+    const n = SPAN[i][1] - SPAN[i][0], G = g.DOT_GAP;
+    const seg = (k: number) => UNIT - G * ((k > 0 ? 1 : 0) + (k < n - 1 ? 1 : 0));
+    const parts: number[] = [];
+    for (let k = 0; k < n; k++) {
+      if (k > 0) parts.push(G, 0.001, G);
+      parts.push(seg(k));
+    }
+    return [...parts.map((v) => +v.toFixed(1)), 2000].join(' ');
+  };
   const BOTTOM = TOP + g.ROW * N;
   const LEGEND = BOTTOM + 44;
   const VH = g.LEG ? LEGEND + 14 : BOTTOM + 10;
   return {
-    ...g, TOP, UNIT, barX, BOTTOM, LEGEND, VH,
-    /** Line · dot · line, the same for every bar. */
-    DASH: `${(UNIT - g.DOT_GAP).toFixed(1)} ${g.DOT_GAP} 0.001 ${g.DOT_GAP} ${(UNIT - g.DOT_GAP).toFixed(1)} 2000`,
+    ...g, TOP, UNIT, barX, dash, BOTTOM, LEGEND, VH,
     /** Where phase i's line (solid bar plus any dotted tail) ends. */
     endX: (i: number) => (ONGOING[i] ? g.XA + ONGOING[i] * UNIT : barX(i)[1]),
     /** Space between a bar's end and its dotted tail. */
@@ -71,11 +91,11 @@ function geo(g: GeoIn) {
 }
 type Geo = ReturnType<typeof geo>;
 
-/** Wide screens (the original layout: weeks of 886/8 units from X0 + 40). */
-const WEEK = 886 / (N - 1);
+/** Wide screens: a wider label column, so names like "Requirement & Planning" fit. */
 const GEO = {
-  d: geo({VW: 1240, X0: 250, ROW: 58, XA: 250 + 40 - 0.3 * WEEK, XB: 250 + 40 + 8.3 * WEEK, GAP: 22, DOT_GAP: 12, K: 1, LEG: {LX: 250, LO: [0, 240, 560], LF: 15}}),
-  m: geo({VW: 600, X0: 196, ROW: 56, XA: 204, XB: 586, GAP: 8, DOT_GAP: 9, K: 1.35, LEG: null}),
+  d: geo({VW: 1240, X0: 330, ROW: 56, XA: 338, XB: 1212, GAP: 22, DOT_GAP: 12, K: 1, LEG: {LX: 330, LO: [0, 240, 560], LF: 15}}),
+  /** Phones: labels use each phase's `short` name where it has one. */
+  m: geo({VW: 600, X0: 214, ROW: 52, XA: 222, XB: 586, GAP: 8, DOT_GAP: 9, K: 1.35, LEG: null}),
 };
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 
@@ -137,7 +157,7 @@ export function Process() {
 
   /** The chart in one geometry; `id` prefixes its defs so the two copies don't share ids. */
   const draw = (G: Geo, id: string) => {
-    const {VW, VH, X0, TOP, ROW, UNIT, XA, GAP, K, PLOT, barX, endX, DASH, TAIL_GAP, LEGEND} = G;
+    const {VW, VH, X0, TOP, ROW, UNIT, XA, GAP, K, PLOT, barX, endX, dash, TAIL_GAP, LEGEND} = G;
     const x2 = barX(phase)[1];
     return (
       <div className={`gantt-v gantt-v--${id}`}>
@@ -176,7 +196,7 @@ export function Process() {
           </defs>
           {/* Selected row band */}
           <rect className="g-band" x={X0 + 6} y={TOP + ROW * phase + 4} width={VW - X0 - 16} height={ROW - 8} rx="12" fill={`url(#${id}band)`} />
-          {/* Faint guides at every half-bar step, so the staircase reads against a rhythm. */}
+          {/* Faint guides at every step of the grid. */}
           {Array.from({length: N + 2}, (_, k) => (
             <line key={k} className="g-guide" x1={XA + k * UNIT} x2={XA + k * UNIT} y1={PLOT.top + 16} y2={PLOT.bottom - 16} />
           ))}
@@ -190,17 +210,17 @@ export function Process() {
               <g key={ph.name} {...pick(i)} className={`g-row${now ? ' is-now' : ''}`}>
                 <rect x={0} y={TOP + ROW * i} width={VW} height={ROW} fill="transparent" />
                 {/* Same font as the legend; three dots lead from the name to its bar. */}
-                <text className="g-label" x={X0 - 34 - GAP} y={y + 6} textAnchor="end" fontFamily="var(--font-sans)" fontWeight={now ? 600 : 500} fill={now ? O : INK}>{ph.name}</text>
+                <text className="g-label" x={X0 - 34 - GAP} y={y + 6} textAnchor="end" fontFamily="var(--font-sans)" fontWeight={now ? 600 : 500} fill={now ? O : INK}>{id === 'gm' ? ph.short ?? ph.name : ph.name}</text>
                 {[0, 1, 2].map((d) => <circle key={d} cx={X0 - 22 - GAP + d * 7} cy={y} r={2.2 * Math.min(K, 1.2)} fill={now ? O : INK} />)}
                 <line x1={from} x2={to} y1={y} y2={y} stroke={INK} strokeOpacity=".08" strokeWidth={sw} strokeLinecap="round" />
                 {/* Two layers per bar, ink and orange; the selected row crossfades between them. */}
                 <g clipPath={`url(#${id}bar${i})`}>
                   <g className="g-ink">
-                    <line x1={from} x2={to} y1={y} y2={y} stroke={INK} strokeWidth={sw} strokeLinecap="round" strokeDasharray={DASH} />
+                    <line x1={from} x2={to} y1={y} y2={y} stroke={INK} strokeWidth={sw} strokeLinecap="round" strokeDasharray={dash(i)} />
                     {ONGOING[i] && <line x1={to + TAIL_GAP} x2={endX(i)} y1={y} y2={y} stroke={INK} strokeWidth={sw} strokeLinecap="round" strokeDasharray="0.001 11" />}
                   </g>
                   <g className="g-hot" clipPath={`url(#${id}hot${i})`} filter={`url(#${id}glow)`}>
-                    <line x1={from} x2={to} y1={y} y2={y} stroke={`url(#${id}sel${i})`} strokeWidth={hot} strokeLinecap="round" strokeDasharray={DASH} />
+                    <line x1={from} x2={to} y1={y} y2={y} stroke={`url(#${id}sel${i})`} strokeWidth={hot} strokeLinecap="round" strokeDasharray={dash(i)} />
                     {ONGOING[i] && <line className="g-tail" x1={to + TAIL_GAP} x2={endX(i)} y1={y} y2={y} stroke={`url(#${id}sel${i})`} strokeWidth={hot} strokeLinecap="round" strokeDasharray="0.001 11" />}
                   </g>
                 </g>

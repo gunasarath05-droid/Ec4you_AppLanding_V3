@@ -88,17 +88,18 @@ export const en = {
     rangesLabel: 'Typical timelines',
     /** [duration, what]. Confirm these match your team's real delivery times. */
     ranges: [['6–10 weeks', 'MVP / first version'], ['3–5 months', 'Full-featured app'], ['5+ months', 'Enterprise platform']] as [string, string][],
-    /** Nine phases, in the order of the bars in Process.tsx. */
+    /** Ten phases, in the order of the bars in Process.tsx. `short`: a shorter chart label for phones, where the full one won't fit. */
     phases: [
       {name: 'R&D', title: 'R&D (research & discovery)', body: 'Understand business requirements, competitors, target users, features, feasibility and technology selection.', done: ['Business requirements', 'Competitor & user research', 'Prioritised feature list', 'Feasibility & tech selection']},
+      {name: 'Requirement & Planning', short: 'Planning', title: 'Requirements & planning', body: 'Turn the research into a signed-off scope: detailed requirements, user stories, milestones, timeline and budget.', done: ['Requirements document', 'User stories & scope', 'Milestones & timeline', 'Budget & sign-off']},
       {name: 'UI / UX', title: 'UI/UX design', body: 'User flows, wireframes, Figma designs, design system and prototypes.', done: ['User flows', 'Wireframes', 'Figma designs & design system', 'Clickable prototype']},
       {name: 'Architecture', title: 'System architecture & technical planning', body: 'Database design, API planning, frontend/backend architecture, authentication, security and infrastructure.', done: ['Database design', 'API plan', 'Frontend & backend architecture', 'Auth, security & infrastructure']},
       {name: 'Development', title: 'Development & implementation', body: 'Frontend, backend, API integration, database integration and feature development.', done: ['Frontend', 'Backend', 'API & database integration', 'Feature development']},
       {name: 'Testing & QA', title: 'Testing & quality assurance (QA)', body: 'Unit testing, integration testing, functional testing, UI testing, performance testing and security testing.', done: ['Unit & integration tests', 'Functional & UI testing', 'Performance testing', 'Security testing']},
-      {name: 'Staging / UAT', title: 'Staging / UAT', body: 'Deploy to a staging environment, conduct user acceptance testing and get business approval.', done: ['Staging environment', 'User acceptance testing', 'Business approval']},
+      {name: 'Staging / UAT', title: 'Staging / UAT', body: 'Deploy to a staging environment and run user acceptance testing on real scenarios.', done: ['Staging environment', 'User acceptance testing', 'Issues fixed before release']},
+      {name: 'Client Approval', short: 'Approval', title: 'Client approval', body: 'Walk you through the finished build, address the final feedback and get your written approval to go live.', done: ['Final walkthrough', 'Feedback addressed', 'Go-live approval']},
       {name: 'Deployment', title: 'Production deployment', body: 'Release the application to production, Play Store / App Store, configure production APIs and monitor deployment.', done: ['Production release', 'Play Store & App Store launch', 'Production APIs configured', 'Deployment monitored']},
-      {name: 'Monitoring', title: 'Post-production monitoring & maintenance', body: 'Bug fixes, crash monitoring, performance monitoring, user feedback and updates.', done: ['Bug fixes', 'Crash & performance monitoring', 'User feedback', 'Regular updates']},
-      {name: 'Handover', title: 'Project handover & documentation', body: 'Source code, credentials, architecture documentation, API documentation and operational knowledge transfer.', done: ['Source code & credentials', 'Architecture & API documentation', 'Knowledge transfer']},
+      {name: 'Monitoring & Handover', short: 'Handover', title: 'Monitoring, maintenance & handover', body: 'Bug fixes, crash and performance monitoring and updates; then source code, credentials, documentation and knowledge transfer.', done: ['Bug fixes & updates', 'Crash & performance monitoring', 'Source code & credentials', 'Documentation & knowledge transfer']},
     ],
   },
 
